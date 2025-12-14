@@ -1,0 +1,5 @@
+配置globals.yml
+
+使用方法ansible-playbook all.yml -e @globals.yml -e action=[pull|push]
+
+

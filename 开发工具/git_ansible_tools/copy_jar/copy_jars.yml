@@ -1,0 +1,180 @@
+---
+- name: copy jars
+  gather_facts: false
+  hosts: all
+  tasks:
+    - name: makesuer eureka dest dir exists
+      file:
+        dest: "{{ eureka_dest_dir }}"
+        state: directory
+      when:
+        - copy_eureka | bool
+        - inventory_hostname in groups['eureka']
+
+    - name: copy eureka jar
+      copy:
+        src: "{{ eureka_src_path }}"
+        dest: "{{ eureka_dest_dir }}"
+      when:
+        - copy_eureka | bool
+        - inventory_hostname in groups['eureka']
+
+    - name: makesuer config-server dest dir exists
+      file:
+        dest: "{{ config_server_dest_dir }}"
+        state: directory
+      when:
+        - copy_config_server | bool
+        - inventory_hostname in groups['config-server']
+
+    - name: copy_config_server jar
+      copy:
+        src: "{{ config_server_src_path }}"
+        dest: "{{ config_server_dest_dir }}"
+      when:
+        - copy_config_server | bool
+        - inventory_hostname in groups['config-server']
+
+    - name: makesuer application-management-server dest dir exists
+      file:
+        dest: "{{ application_management_server_dest_dir }}"
+        state: directory
+      when:
+        - copy_application_management_server | bool
+        - inventory_hostname in groups['application-management-server']
+
+    - name: copy_application_management_server jar
+      copy:
+        src: "{{ application_management_server_src_path }}"
+        dest: "{{ application_management_server_dest_dir }}"
+      when:
+        - copy_application_management_server | bool
+        - inventory_hostname in groups['application-management-server']
+
+    - name: makesuer dispatch-server dest dir exists
+      file:
+        dest: "{{ dispatch_server_dest_dir }}"
+        state: directory
+      when:
+        - copy_dispatch_server | bool
+        - inventory_hostname in groups['dispatch-server']
+
+    - name: copy_dispatch_server jar
+      copy:
+        src: "{{ dispatch_server_src_path }}"
+        dest: "{{ dispatch_server_dest_dir }}"
+      when:
+        - copy_dispatch_server | bool
+        - inventory_hostname in groups['dispatch-server']
+
+    - name: makesuer system-server dest dir exists
+      file:
+        dest: "{{ system_server_dest_dir }}"
+        state: directory
+      when:
+        - copy_system_server | bool
+        - inventory_hostname in groups['system-server']
+
+    - name: copy_system_server jar
+      copy:
+        src: "{{ system_server_src_path }}"
+        dest: "{{ system_server_dest_dir }}"
+      when:
+        - copy_system_server | bool
+        - inventory_hostname in groups['system-server']
+
+    - name: makesuer workflow-definition-server dest dir exists
+      file:
+        dest: "{{ workflow_definition_server_dest_dir }}"
+        state: directory
+      when:
+        - copy_workflow_definition_server | bool
+        - inventory_hostname in groups['workflow-definition-server']
+
+    - name: copy_workflow_definition_server jar
+      copy:
+        src: "{{ workflow_definition_server_src_path }}"
+        dest: "{{ workflow_definition_server_dest_dir }}"
+      when:
+        - copy_workflow_definition_server | bool
+        - inventory_hostname in groups['workflow-definition-server']
+
+    - name: makesuer workflow-engine-server dest dir exists
+      file:
+        dest: "{{ workflow_engine_server_dest_dir }}"
+        state: directory
+      when:
+        - copy_workflow_engine_server | bool
+        - inventory_hostname in groups['workflow-engine-server']
+
+    - name: copy_workflow_engine_server jar
+      copy:
+        src: "{{ workflow_engine_server_src_path }}"
+        dest: "{{ workflow_engine_server_dest_dir }}"
+      when:
+        - copy_workflow_engine_server | bool
+        - inventory_hostname in groups['workflow-engine-server']
+
+    - name: makesuer zuul dest dir exists
+      file:
+        dest: "{{ zuul_dest_dir }}"
+        state: directory
+      when:
+        - copy_zuul | bool
+        - inventory_hostname in groups['zuul']
+
+    - name: copy_zuul jar
+      copy:
+        src: "{{ zuul_src_path }}"
+        dest: "{{ zuul_dest_dir }}"
+      when:
+        - copy_zuul | bool
+        - inventory_hostname in groups['zuul']
+
+    - name: makesuer xxl-job dest dir exists
+      file:
+        dest: "{{ xxl_job_dest_dir }}"
+        state: directory
+      when:
+        - copy_xxl_job | bool
+        - inventory_hostname in groups['xxl-job']
+
+    - name: copy_xxl_job jar
+      copy:
+        src: "{{ xxl_job_src_path }}"
+        dest: "{{ xxl_job_dest_dir }}"
+      when:
+        - copy_xxl_job | bool
+        - inventory_hostname in groups['xxl-job']
+
+    - name: makesuer ansible-executor dest dir exists
+      file:
+        dest: "{{ ansible_executor_dest_dir }}"
+        state: directory
+      when:
+        - copy_ansible_executor | bool
+        - inventory_hostname in groups['ansible-executor']
+
+    - name: copy_ansible_executor jar
+      copy:
+        src: "{{ ansible_executor_src_path }}"
+        dest: "{{ ansible_executor_dest_dir }}"
+      when:
+        - copy_ansible_executor | bool
+        - inventory_hostname in groups['ansible-executor']
+
+    - name: makesuer yl-frontend dest dir exists
+      file:
+        dest: "{{ frontend_dest_dir }}"
+        state: directory
+      when:
+        - copy_frontend | bool
+        - inventory_hostname in groups['yl-frontend']
+
+    - name: copy_frontend dist
+      copy:
+        src: "{{ frontend_src_path }}"
+        dest: "{{ frontend_dest_dir }}"
+      when:
+        - copy_frontend | bool
+        - inventory_hostname in groups['yl-frontend']

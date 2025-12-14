@@ -1,0 +1,8 @@
+mysqlbinlog -vv --base64-output=decode-rows mysql-binlog.000089 > mysql-binlog.000092.sql
+cat mysql-binlog.000092.sql |awk '/###/{if($0~/UPDATE|INSERT|SELECT|DELETE/)count[$2""$NF]++}END{for(i in count)print i,"\t",count[i]}'
+
+
+
+
+mysqlbinlog -vv --base64-output=decode-rows --start-datetime='2021-09-12 03:00:00' --stop-datetime='2021-09-12 04:00:00' mysql-binlog.000099 > 0912_0304.sql
+mysqlbinlog -vv --base64-output=decode-rows --start-datetime='2021-09-12 04:00:00' --stop-datetime='2021-09-12 05:00:00' mysql-binlog.000099 > 0912_0405.sql

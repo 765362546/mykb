@@ -1,0 +1,3 @@
+配置globals.yml
+
+使用方法ansible-playbook all.ym   -e @globals.yml

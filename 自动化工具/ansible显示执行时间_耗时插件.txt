@@ -1,0 +1,9 @@
+ansible.cfg
+
+callback_whitelist = profile_tasks
+
+
+插件默认路径
+/usr/lib/python2.7/site-packages/ansible/plugins/callback/
+profile_tasks.py
+

@@ -1,0 +1,219 @@
+NAME="Ubuntu"
+VERSION="20.04.2 LTS (Focal Fossa)"
+
+
+cat /etc/apt/sources.list
+deb http://mirrors.aliyun.com/ubuntu/ focal main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ focal main restricted universe multiverse
+
+deb http://mirrors.aliyun.com/ubuntu/ focal-security main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ focal-security main restricted universe multiverse
+
+deb http://mirrors.aliyun.com/ubuntu/ focal-updates main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ focal-updates main restricted universe multiverse
+
+deb http://mirrors.aliyun.com/ubuntu/ focal-proposed main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ focal-proposed main restricted universe multiverse
+
+deb http://mirrors.aliyun.com/ubuntu/ focal-backports main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ focal-backports main restricted universe multiverse
+
+cat docker/daemon.json
+{
+   "registry-mirrors": [
+        "https://r0wz5ez0.mirror.aliyuncs.com",
+        "http://f1361db2.m.daocloud.io"
+    ],
+    "insecure-registries": [
+    "aaaa:5000",
+    "bbbb:5000"
+    ]
+}
+
+/etc/ansible/ansible.cfg 
+
+
+cat ./profile.d/hisenv.sh
+POOL_NAME=wsl
+PS1_POOL=$(echo ${POOL_NAME} | tr 'A-Z' 'a-z')
+
+export HISTTIMEFORMAT="%Y-%m-%d %H:%M:%S  "
+export HISTFILESIZE=1000000
+export PROMPT_COMMAND="history -a; history -r;  $PROMPT_COMMAND"
+shopt -s histappend
+bind '"\e[A": history-search-backward' 2>/dev/null
+bind '"\e[B": history-search-forward' 2>/dev/null
+
+
+
+
+
+
+.bashrc
+alias cp='cp -i'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias grep='grep --color=auto'
+alias zgrep='zgrep --color=auto'
+alias l.='ls -d .* --color=auto'
+alias ll='ls -l --color=auto'
+alias ls='ls --color=auto'
+alias mv='mv -i'
+alias rm='rm -i'
+#alias which='alias | /usr/bin/which --tty-only --read-alias --show-dot --show-tilde'
+
+#ip address add 172.26.26.100/20 dev eth0 &>/dev/null
+ip address add 192.168.100.100/20 dev eth0 &>/dev/null
+
+export PATH=/root/workspace/src/npmlib/bin:$PATH
+
+#service docker start
+
+source ~/.git-prompt.sh
+
+
+
+
+
+.ssh id_rsa
+
+
+
+
+maven ? .m2 settings.xml
+
+python pyenv  pip  jupyter -- docker ?
+ansible
+/root/.ansible/roles -> /mnt/d/workspace/ansible_roles
+/root/.ansible/collections      -> /mnt/d/workspace/ansible_collections
+
+cat .pip/pip.conf
+[global]
+trusted-host=mirrors.aliyun.com
+index-url=http://mirrors.aliyun.com/pypi/simple/
+
+
+
+
+mysql客户端
+
+nodejs  cz-conventional-changelog git插件
+cat .czrc
+{ "path": "cz-conventional-changelog" }
+
+cat .npmrc
+prefix=/root/workspace/src/npmlib
+registry=https://registry.npm.taobao.org
+
+
+
+
+
+
+git客户端
+
+.gitconfig
+[core]
+        quotepath = false
+        editor = vim
+        filemode = false
+[user]
+        name = aaa
+        email = bbb
+[color]
+        status = auto
+        branch = auto
+        interactive = auto
+        diff = auto
+[alias]
+        st = status
+        co = checkout
+        ci = commit
+        br = branch
+        lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+
+
+
+
+
+vimplus
+ cat .vimrc.custom.config
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" 用户自定义配置（该文件放一般性配置，可覆盖~/.vimrc里的配置，若要增加、卸载插件，请放入~/.vimrc.custom.plugins）
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+" 开启相对行号
+" set relativenumber
+
+" 开启鼠标
+" set mouse=a
+
+" 设置光标所在列高亮
+" set cursorcolumn
+
+" indentLine 开启代码对齐线
+let g:indentLine_enabled = 1
+
+let g:ansible_unindent_after_newline = 1
+let g:ansible_yamlKeyName = 'yamlKey'
+let g:ansible_attribute_highlight = "ob"
+let g:ansible_name_highlight = 'd'
+let g:ansible_extra_keywords_highlight = 1
+let g:ansible_normal_keywords_highlight = 'Constant'
+let g:ansible_with_keywords_highlight = 'Constant'
+let g:ansible_template_syntaxes = { '*.rb.j2': 'ruby' }
+
+
+
+set wrap
+
+cat .vimrc.custom.plugins
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" 用户自定义插件列表（该文件只放插件，若要增加其他配置，请放入~/.vimrc.custom.config）
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+" 增加~/.vimrc里没有的插件
+" 增加插件后需要进行插件安装，安装步骤如下：
+" 1.执行:w保存修改
+" 2.执行,s重新加载vim配置
+" 3.执行,,i进行插件安装
+" Plug 'iamcco/mathjax-support-for-mkdp'
+" (需要自己安装nodejs和yarn) Plug 'iamcco/markdown-preview.nvim', { 'do': 'cd app && yarn install'  }
+" Plug 'Yggdroot/indentLine'
+" Plug 'gorodinskiy/vim-coloresque'
+" Plug 'vim-scripts/DoxygenToolkit.vim'
+
+" 卸载/禁用~/.vimrc里的默认插件
+" UnPlug 'chxuan/prepare-code'
+
+Plug 'pearofducks/ansible-vim'
+
+
+
+
+
+
+
+
+
+
+软连接 
+
+Desktop -> /mnt/c/Users/86188/Desktop
+tmp_workspace -> /mnt/d/tmp_workspace
+workspace -> /mnt/d/workspace
+
+
+
+
+wget curl jq  
+
+cat .my.cnf
+[client]
+user=root
+password=Accp1234
+host=192.168.8.51
+prompt=mysql(\\u@\\h:\\d)>
+auto-rehash

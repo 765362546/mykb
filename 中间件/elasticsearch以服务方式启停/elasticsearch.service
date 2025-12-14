@@ -1,0 +1,13 @@
+[Unit]
+Description=elasticsearch
+[Service]
+User=elasticsearch
+LimitNOFILE=100000
+LimitNPROC=100000
+Environment=ES_HOME=/opt/elasticsearch-7.0.0
+Environment=ES_PATH_CONF=/opt/elasticsearch-7.0.0/config/
+ExecStart=/opt/elasticsearch-7.0.0/bin/elasticsearch -p /opt/elasticsearch-7.0.0/pid
+
+[Install]
+WantedBy=multi-user.target
+

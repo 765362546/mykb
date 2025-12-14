@@ -1,0 +1,34 @@
+---
+git:
+  protcol: "http"
+  host: "192.168.129.39"
+  port: "8099"
+  username: "root"
+  password: "root1234"
+
+access_token: "PxVisr4hBycJPyACHFF1"
+
+user_list:
+  - { "name": "fswu", "pass": "11111111", "email": "fswu@fakemail.com" }
+  - { "name": "lixingfeng", "pass": "11111111", "email": "lixingfeng@fakemail.com" }
+  - { "name": "chaojian", "pass": "11111111", "email": "chaojian@fakemail.com" }
+  - { "name": "panxingming", "pass": "11111111", "email": "panxingming@fakemail.com" }
+  - { "name": "heifuyu", "pass": "11111111", "email": "heifuyu@fakemail.com" }
+  - { "name": "daijunwei", "pass": "11111111", "email": "daijunwei@fakemail.com" }
+  - { "name": "shenhanwei", "pass": "11111111", "email": "shenhanwei@fakemail.com" }
+  - { "name": "zhanjian", "pass": "11111111", "email": "zhanjian@fakemail.com" }
+  - { "name": "liubin2", "pass": "11111111", "email": "liubin2@fakemail.com" }
+  - { "name": "wangjinglong", "pass": "11111111", "email": "wangjinglong@fakemail.com" }
+  - { "name": "wangxinwei", "pass": "11111111", "email": "wangxinwei@fakemail.com" }
+  - { "name": "songzefeng", "pass": "11111111", "email": "songzefeng@fakemail.com" }
+  - { "name": "zhangyuan1", "pass": "11111111", "email": "zhangyuan1@fakemail.com" }
+  - { "name": "sunpeng", "pass": "11111111", "email": "sunpeng@fakemail.com" }
+  - { "name": "liqiping", "pass": "11111111", "email": "liqiping@fakemail.com" }
+  - { "name": "wuchennan", "pass": "11111111", "email": "wuchennan@fakemail.com" }
+  - { "name": "jiangxuejiao", "pass": "11111111", "email": "jiangxuejiao@fakemail.com" }
+  - { "name": "caoyu1", "pass": "11111111", "email": "caoyu1@fakemail.com" }
+  - { "name": "liupeng", "pass": "11111111", "email": "liupeng@fakemail.com" }
+  - { "name": "renshuai", "pass": "11111111", "email": "renshuai@fakemail.com" }
+  - { "name": "wangjiaxing", "pass": "11111111", "email": "wangjiaxing@fakemail.com" }
+  - { "name": "liyiling", "pass": "11111111", "email": "liyiling@fakemail.com" }
+  - { "name": "quning", "pass": "11111111", "email": "quning@fakemail.com" }

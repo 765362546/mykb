@@ -1,0 +1,51 @@
+---
+
+yl_backend_path: /Users/wuwei/yl/yl-backend
+ansible_executor_path: /Users/wuwei/yl/ansible-executor
+xxl_job_path: /Users/wuwei/yl/xxl-job
+yl_frontend: /Users/wuwei/yl/yl-deploy
+
+copy_eureka: no
+eureka_src_path: "{{ yl_backend_path }}/eureka/target/eureka-1.0.1-SNAPSHOT.jar"
+eureka_dest_dir: "/opt/yl/eureka"
+
+copy_config_server: no
+config_server_src_path: "{{ yl_backend_path }}/config-server/target/config-server-1.0.1-SNAPSHOT.jar"
+config_server_dest_dir: "/opt/yl/config-server"
+
+copy_application_management_server: no
+application_management_server_src_path: "{{ yl_backend_path }}/application-management-server/target/application-management-server-1.0.1-SNAPSHOT.jar"
+application_management_server_dest_dir: "/opt/yl/application-management-server"
+
+copy_dispatch_server: no
+dispatch_server_src_path: "{{ yl_backend_path }}/dispatch-server/target/dispatch-server-1.0.1-SNAPSHOT.jar"
+dispatch_server_dest_dir: "/opt/yl/dispatch-server"
+
+
+copy_system_server: no
+system_server_src_path: "{{ yl_backend_path }}/system-server/target/system-server-1.0.1-SNAPSHOT.jar"
+system_server_dest_dir: "/opt/yl/system-server"
+
+copy_workflow_definition_server: no
+workflow_definition_server_src_path: "{{ yl_backend_path }}/workflow-definition-server/target/workflow-definition-server-1.0.1-SNAPSHOT.jar"
+workflow_definition_server_dest_dir: "/opt/yl/workflow-definition-server"
+
+copy_workflow_engine_server: no
+workflow_engine_server_src_path: "{{ yl_backend_path }}/workflow-engine-server/target/workflow-engine-server-1.0.1-SNAPSHOT.jar"
+workflow_engine_server_dest_dir: "/opt/yl/workflow-engine-server"
+
+copy_zuul: no
+zuul_src_path: "{{ yl_backend_path }}/zuul/target/zuul-1.0.1-SNAPSHOT.jar"
+zuul_dest_dir: "/opt/yl/zuul"
+
+copy_xxl_job: no
+xxl_job_src_path: "{{ xxl_job_path }}/xxl-job-admin/target/xxl-job-admin-2.0.2.jar"
+xxl_job_dest_dir: "/opt/yl/xxl-job"
+
+copy_ansible_executor: no
+ansible_executor_src_path: "{{ ansible_executor_path }}/target/ansible-executor-0.0.1-SNAPSHOT.jar"
+ansible_executor_dest_dir: "/opt/yl/ansible-executor"
+
+copy_frontend: no
+frontend_src_path: "{{ yl_frontend }}/files/dist.tar.gz"
+frontend_dest_dir: "/opt/yl/"

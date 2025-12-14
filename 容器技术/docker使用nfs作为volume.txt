@@ -1,0 +1,34 @@
+#docker volume使用NFS存储
+ #NFS服务端,配置nfs共享
+yum install nfs-utils rpcbind -y
+mkdir -p /data/nfs/docker
+echo "/data/nfs *(rw,no_root_squash,sync)">>/etc/exports
+exportfs -r
+systemctl start rpcbind nfs-server
+systemctl enable rpcbind nfs-server
+showmount -e localhost
+
+
+ #nfs客户端
+yum install -y nfs-utils rpcbind
+
+ #创建volume 连接 172.16.50.43:/data/nfs
+docker volume create --driver local \
+  --opt type=nfs \
+  --opt o=addr=172.16.50.43,rw \
+  --opt device=:/data/nfs \
+  volume-nfs
+
+ #查看
+docker volume ls
+docker volume inspect volume-nfs
+
+ #容器使用volume-nfs
+docker run -dit --name busybox7 -v volume-nfs:/nfs busybox
+ #查看
+docker inspect -f {{.Mounts}} busybox7
+df -h |grep /data/nfs
+ #volume目录/var/lib/docker/volumes/volume-nfs/_data自动挂载到了nfs服务上
+
+ #容器创文件测试
+docker exec busybox7 touch /nfs/testfiles.txt

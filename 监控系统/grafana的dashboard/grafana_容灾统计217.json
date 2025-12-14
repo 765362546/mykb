@@ -1,0 +1,531 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": 9,
+  "iteration": 1637659985234,
+  "links": [],
+  "panels": [
+    {
+      "columns": [],
+      "datasource": "MySQL",
+      "description": "数量统计",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "fontSize": "100%",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "id": 11,
+      "pageSize": null,
+      "showHeader": true,
+      "sort": {
+        "col": 30,
+        "desc": true
+      },
+      "styles": [
+        {
+          "alias": "",
+          "align": "auto",
+          "colorMode": "cell",
+          "colors": [
+            "rgba(50, 172, 45, 0.97)",
+            "#E02F44",
+            "#E02F44"
+          ],
+          "dateFormat": "YYYY-MM-DD HH:mm:ss",
+          "decimals": 0,
+          "mappingType": 1,
+          "pattern": "失败",
+          "thresholds": [
+            "1"
+          ],
+          "type": "number",
+          "unit": "short"
+        },
+        {
+          "alias": "",
+          "align": "auto",
+          "colorMode": "cell",
+          "colors": [
+            "rgba(50, 172, 45, 0.97)",
+            "rgba(237, 129, 40, 0.89)",
+            "rgba(245, 54, 54, 0.9)"
+          ],
+          "dateFormat": "YYYY-MM-DD HH:mm:ss",
+          "decimals": null,
+          "mappingType": 1,
+          "pattern": "总数",
+          "thresholds": [
+            "10000"
+          ],
+          "type": "number",
+          "unit": "short"
+        },
+        {
+          "alias": "",
+          "align": "auto",
+          "colorMode": "cell",
+          "colors": [
+            "rgba(50, 172, 45, 0.97)",
+            "rgba(237, 129, 40, 0.89)",
+            "rgba(245, 54, 54, 0.9)"
+          ],
+          "dateFormat": "YYYY-MM-DD HH:mm:ss",
+          "decimals": 0,
+          "mappingType": 1,
+          "pattern": "成功",
+          "thresholds": [
+            "10000"
+          ],
+          "type": "number",
+          "unit": "short"
+        }
+      ],
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) as 总数 FROM autoops.schedule_plan_execute_record_model WHERE FROM_UNIXTIME(start_time/1000)> DATE_SUB(now(),INTERVAL ${delaytime})",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) as 成功 FROM autoops.schedule_plan_execute_record_model WHERE workflow_status=1 and FROM_UNIXTIME(start_time/1000)> DATE_SUB(now(),INTERVAL ${delaytime})",
+          "refId": "B",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) as 失败 FROM autoops.schedule_plan_execute_record_model WHERE workflow_status=2 and FROM_UNIXTIME(start_time/1000)> DATE_SUB(now(),INTERVAL ${delaytime})",
+          "refId": "C",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) as 执行中 FROM autoops.schedule_plan_execute_record_model WHERE workflow_status=0 and FROM_UNIXTIME(start_time/1000)> DATE_SUB(now(),INTERVAL ${delaytime})",
+          "refId": "D",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "数量统计",
+      "transform": "table",
+      "type": "table-old"
+    },
+    {
+      "datasource": "MySQL",
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "filterable": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 19,
+        "x": 4,
+        "y": 0
+      },
+      "id": 9,
+      "interval": "",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "间隔"
+          }
+        ]
+      },
+      "pluginVersion": "7.2.0",
+      "targets": [
+        {
+          "format": "table",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "WITH t AS (\r\n    SELECT\r\n      schedule_plan_name,\r\n      workflow_instance_id,\r\n      start_time,\r\n      JSON_EXTRACT(\r\n        execute_record_task_list,\r\n        '$[0].startTimeStamp'\r\n      ) AS t_time\r\n    FROM\r\n      autoops.schedule_plan_execute_record_model\r\n    where\r\n      FROM_UNIXTIME(start_time / 1000) > DATE_SUB(now(), INTERVAL ${delaytime})\r\n  )\r\nSELECT\r\n  schedule_plan_name as 调度计划名称,\r\n  workflow_instance_id as 工作流实例id,\r\n  FROM_UNIXTIME(start_time / 1000) AS '工作流启动',\r\n  FROM_UNIXTIME(t_time / 1000) AS '任务节点启动',(t_time - start_time) / 1000 AS '间隔'\r\nFROM\r\n  t\r\nORDER BY\r\n  5 DESC\r\nLIMIT\r\n  100",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "timeFrom": null,
+      "timeShift": null,
+      "title": "启动延时",
+      "type": "table"
+    },
+    {
+      "aliasColors": {
+        "执行中": "light-blue",
+        "执行失败": "red",
+        "执行成功": "green"
+      },
+      "bars": true,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "MySQL",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": null,
+            "filterable": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 7,
+        "w": 23,
+        "x": 0,
+        "y": 9
+      },
+      "hiddenSeries": false,
+      "id": 4,
+      "interval": "30d",
+      "legend": {
+        "alignAsTable": true,
+        "avg": false,
+        "current": false,
+        "hideZero": false,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sideWidth": null,
+        "total": true,
+        "values": true
+      },
+      "lines": false,
+      "linewidth": 1,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "7.2.0",
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "alias": "执行中",
+          "yaxis": 1
+        },
+        {
+          "alias": "执行失败",
+          "yaxis": 1
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT\n\ttmp1.time_sec,\nCASE\n\t\ttmp1.workflow_status \n\t\tWHEN 0 THEN\n\t\t'执行中' \n\t\tWHEN 1 THEN\n\t\t'执行成功' \n\t\tWHEN 2 THEN\n\t\t'执行失败' \n\tEND AS metric,\n\tifnull( tmp2.VALUE, 0 ) AS \nVALUE\n\t\nFROM\n\t(\n\tSELECT DISTINCT\n\t\ttb1.workflow_status,\n\t\ttb2.time_sec \n\tFROM\n\t\t( SELECT DISTINCT workflow_status FROM schedule_plan_execute_record_model ) tb1,(\n\t\tSELECT\n\t\t\tUNIX_TIMESTAMP(\n\t\t\tFROM_UNIXTIME( start_time / 1000, '%Y-%m-%d' )) AS time_sec \n\t\tFROM\n\t\t\tschedule_plan_execute_record_model \n\t\t) tb2 \n\t) tmp1\n\tLEFT JOIN (\n\tSELECT\n\t\tUNIX_TIMESTAMP(\n\t\tFROM_UNIXTIME( start_time / 1000, '%Y-%m-%d' )) AS time_sec,\n\t\tworkflow_status,\n\t\tcount(*) AS \"value\" \n\tFROM\n\t\tschedule_plan_execute_record_model \n\tGROUP BY\n\t\tFROM_UNIXTIME( start_time / 1000, '%Y-%m-%d' ),\n\t\tworkflow_status \n\t) tmp2 ON tmp1.time_sec = tmp2.time_sec \n\tAND tmp1.workflow_status = tmp2.workflow_status\norder by 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "thresholds": [],
+      "timeFrom": null,
+      "timeRegions": [],
+      "timeShift": null,
+      "title": "调度次数/新版",
+      "tooltip": {
+        "shared": true,
+        "sort": 0,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "buckets": null,
+        "mode": "time",
+        "name": null,
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "none",
+          "label": "",
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": true
+        },
+        {
+          "format": "none",
+          "label": null,
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false,
+        "alignLevel": 1
+      }
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 26,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "auto": false,
+        "auto_count": 30,
+        "auto_min": "10m",
+        "current": {
+          "selected": false,
+          "text": "1 HOUR",
+          "value": "1 HOUR"
+        },
+        "error": null,
+        "hide": 0,
+        "label": "统计时间范围",
+        "name": "delaytime",
+        "options": [
+          {
+            "selected": false,
+            "text": "10 MINUTE",
+            "value": "10 MINUTE"
+          },
+          {
+            "selected": false,
+            "text": "30 MINUTE",
+            "value": "30 MINUTE"
+          },
+          {
+            "selected": true,
+            "text": "1 HOUR",
+            "value": "1 HOUR"
+          },
+          {
+            "selected": false,
+            "text": "3 HOUR",
+            "value": "3 HOUR"
+          },
+          {
+            "selected": false,
+            "text": "6 HOUR",
+            "value": "6 HOUR"
+          },
+          {
+            "selected": false,
+            "text": "12 HOUR",
+            "value": "12 HOUR"
+          },
+          {
+            "selected": false,
+            "text": "1 DAY",
+            "value": "1 DAY"
+          },
+          {
+            "selected": false,
+            "text": "2 DAY",
+            "value": "2 DAY"
+          }
+        ],
+        "query": "'10 MINUTE','30 MINUTE','1 HOUR','3 HOUR','6 HOUR','12 HOUR','1 DAY','2 DAY'",
+        "queryValue": "",
+        "refresh": 2,
+        "skipUrlSync": false,
+        "type": "interval"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "容灾系统统计-2110",
+  "uid": "elw0lNt7k",
+  "version": 1
+}

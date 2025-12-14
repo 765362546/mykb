@@ -1,0 +1,11 @@
+version: "3.7"
+
+services:
+  spug:
+    image: registry.aliyuncs.com/openspug/spug
+    volumes:
+      - ./data:/data
+    ports:
+      - "80:80"
+
+

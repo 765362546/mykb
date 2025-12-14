@@ -1,0 +1,133 @@
+
+注意：
+不建议在root下安装pyenv，也不建议使用pyenv global 防止影响系统本身的某些命令
+
+https://github.com/pyenv/pyenv
+https://github.com/pyenv/pyenv-installer
+
+https://github.com/pyenv-win/pyenv-win #windows上安装
+
+curl https://pyenv.run | bash 或 
+curl -L https://github.com/pyenv/pyenv-installer/raw/master/bin/pyenv-installer | bash
+
+如果curl报错 ssl connect error 是因为nss版本低  yum update nss
+
+很卡，几乎下载不下来，从gitee中转一下
+修改pyenv-installer里面的github地址，然后在执行
+
+checkout "https://gitee.com/mouday/pyenv.git"            "${PYENV_ROOT}"
+checkout "https://gitee.com/mouday/pyenv-doctor.git"     "${PYENV_ROOT}/plugins/pyenv-doctor"
+checkout "https://gitee.com/mouday/pyenv-installer.git"  "${PYENV_ROOT}/plugins/pyenv-installer"
+checkout "https://gitee.com/mouday/pyenv-update.git"     "${PYENV_ROOT}/plugins/pyenv-update"
+checkout "https://gitee.com/mouday/pyenv-virtualenv.git" "${PYENV_ROOT}/plugins/pyenv-virtualenv"
+checkout "https://gitee.com/mouday/pyenv-which-ext.git"  "${PYENV_ROOT}/plugins/pyenv-which-ext"
+
+
+
+在 .bashrc 添加
+
+export PATH="$HOME/.pyenv/bin:$PATH"
+eval "$(pyenv init -)"
+eval "$(pyenv virtualenv-init -)"
+
+pyenv安装python时，是下载源码编译安装，所以需要安装编译相关的软件
+yum install -y gcc make patch gdbm-devel openssl-devel sqlite-devel readline-devel zlib-devel bzip2-devel libffi-devel  xz-devel
+
+libffi-devel  #这个如果不安装，pip安装包时，有可能会报错 ModuleNotFoundError: No module named '_ctypes'  如果是报错后安装这个包，需要重新编译python
+ 
+
+pyenv下载python源码比较慢，可以手动下载后， 放到 ~/.pyenv/cache/下   
+https://registry.npmmirror.com/binary.html?path=python/#python源码包下载
+
+常用命令
+pyenv 列出所有命令
+pyenv help command 帮助
+pyenv version 当前版本
+pyenv versions 安装的版本
+
+pyenv install -l #列出支持的版本
+pyenv install x.x.x  -v  #-v会打印详细日志
+
+补充:
+python 3.11 + 需要openssl 1.1.1 +
+
+centos7上，使用以下方法安装
+yum install -y openssl11 openssl11-devel
+export CFLAGS=$(pkg-config --cflags openssl11)
+export LDFLAGS=$(pkg-config --libs openssl11)
+pyenv install 3.12.0  #指定版本
+
+
+
+
+pyenv local x.x.x 跟当前文件夹即子文件夹 设置版本  即版本是跟目录相关的
+pyenv global x.x.x 全局 尽量不要用
+pvenv shell 修改当前会话  注意这个优先级比 local global高
+
+pyenv virtualenv x.x.x name #给某个版本 创建个虚拟环境 这样安装某些包，就不会影响全局
+pyenv activete  #激活某个虚拟环境
+pyenv deactivate  #
+
+
+
+
+https://pypi.org/
+https://pypi.org/project/ipython/
+
+
+pip config set global.index-url https://mirrors.aliyun.com/pypi/simple/
+pip config set global.trusted-host mirrors.aliyun.com
+
+pip.conf
+[global]
+index-url = https://mirrors.aliyun.com/pypi/simple/
+trusted-host=mirrors.aliyun.com
+
+
+
+
+
+Some useful pyenv commands are:
+   activate    Activate virtual environment
+   commands    List all available pyenv commands
+   deactivate   Deactivate virtual environment
+   doctor      Verify pyenv installation and development tools to build pythons.
+   exec        Run an executable with the selected Python version
+   global      Set or show the global Python version(s)
+   help        Display help for a command
+   hooks       List hook scripts for a given pyenv command
+   init        Configure the shell environment for pyenv
+   install     Install a Python version using python-build
+   local       Set or show the local application-specific Python version(s)
+   prefix      Display prefix for a Python version
+   rehash      Rehash pyenv shims (run this after installing executables)
+   root        Display the root directory where versions and shims are kept
+   shell       Set or show the shell-specific Python version
+   shims       List existing pyenv shims
+   uninstall   Uninstall a specific Python version
+   version     Show the current Python version(s) and its origin
+   --version   Display the version of pyenv
+   version-file   Detect the file that sets the current pyenv version
+   version-name   Show the current Python version
+   version-origin   Explain how the current Python version is set
+   versions    List all Python versions available to pyenv
+   virtualenv   Create a Python virtualenv using the pyenv-virtualenv plugin
+   virtualenv-delete   Uninstall a specific Python virtualenv
+   virtualenv-init   Configure the shell environment for pyenv-virtualenv
+   virtualenv-prefix   Display real_prefix for a Python virtualenv version
+   virtualenvs   List all Python virtualenvs found in `$PYENV_ROOT/versions/*'.
+   whence      List all Python versions that contain the given executable
+   which       Display the full path to an executable
+
+
+jupyter
+
+jupyter notebook password #输入两次密码后，会生成一个配置文件 ~/.jupyter/xxxx.json
+启动
+jupyter noteboot #直接启动的话，会默认监听在127上，8888端口，并且会自动调用浏览器打开
+jupyter notebook --ip=0.0.0.0 --port=xxx --no-browser
+
+
+pip list
+
+pip freeze > requirement.txt  #将已安装的包的列表包括版本信息导出  其他环境，可以直接 pip install -r requirement.txt

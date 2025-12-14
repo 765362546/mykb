@@ -1,0 +1,82 @@
+容灾平台 nginx 增加主动健康检查
+
+nginx本身只有 被动健康检查，即nginx收到请求后，转发给后端，如果后端故障，在转交给健康的后端服务器处理，多了一次转发。
+而且这个检查，一般只是检查 能否与后端建立连接，对于那种后端端口在，但服务异常的情况，无能为力。
+
+nginx的商业版本，有ngx_http_upstream_hc_module模块，可以对返回值进行判断，可惜只能用于收费版
+
+
+第三方模块 nginx_upstream_check_module
+
+http://tengine.taobao.org/document_cn/http_upstream_check_cn.html
+https://github.com/yaoweibin/nginx_upstream_check_module
+https://www.cnblogs.com/cyleon/p/11023229.html
+
+
+
+利用 nginx_upstream_check_module 模块，进行主动健康检查
+
+客户环境使用的nginx，为手动编译的版本，已包含nginx_upstream_check_module模块。
+
+----------
+
+另外，可以通过 proxy_next_upstream 增加重试机制
+即某个后端服务器报错后，将请求发送到下一个后端服务器，但是这个只对某些情况起作用
+proxy_next_upstream error | timeout | invalid_header | http_500 | http_502 | http_503 | http_504 | http_403 | http_404 | http_429 | non_idempotent | off
+
+如果后端报错了，但是http状态码不在这些之内，就没法触发重试
+很多后端服务都定义了自己的错误码，请求的状态码，不一定在这个范围内，无法触发重试
+而且有些请求，是不幂等的，不应触发重试。
+
+http://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream
+
+
+
+
+----------------
+主动健康检测试验
+
+在upstream段增加
+
+#这里检查的uri没用默认的/，使用的获取版本信息的接口 -------- 实际上，应该使用一个能贯彻整个前后端的，比如查询mysql rabbitmq es等，适当调整检测间隔
+
+#autoops的
+    check interval=5000 rise=1 fall=3 timeout=1000 default_down=true type=http;
+    check_http_send "GET /system-server/version/info HTTP/1.0\r\n\r\n";
+	
+#application的
+	check interval=5000 rise=1 fall=3 timeout=1000 default_down=true type=http;
+    check_http_send "GET /application-management-server/version/info HTTP/1.0\r\n\r\n";
+	
+#new-app的
+    check interval=5000 rise=1 fall=3 timeout=1000 default_down=true type=http;
+    check_http_send "GET /new_app/version/info HTTP/1.0\r\n\r\n";
+
+
+#yl-sso的
+    check interval=5000 rise=1 fall=3 timeout=1000 default_down=true type=http;
+    check_http_send "GET /yl-sso/version/info HTTP/1.0\r\n\r\n";
+	
+	
+在外部服务 server段增加
+
+    location /status {
+       check_status;
+       access_log off;
+	   #allow SOME.IP.ADD.RESS;
+	   #deny all;
+    }
+
+
+浏览器页面访问  vip:12080/status
+
+也支持 /status?format=json
+/status?format=csv
+
+过滤 只显示离线的
+/status?format=csv&status=down
+
+------------
+
+
+

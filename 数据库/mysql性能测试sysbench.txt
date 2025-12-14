@@ -1,0 +1,79 @@
+
+mysql压测
+提前手动创建好数据库sbtest
+create database sbtest;
+
+
+插入10w数据
+sysbench  /usr/share/sysbench/tests/include/oltp_legacy/oltp.lua --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234 --oltp-tables-count=10 --oltp-table-size=100000 prepare
+
+测试读写
+sysbench  /usr/share/sysbench/tests/include/oltp_legacy/oltp.lua  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234 --oltp-test-mode=complex --threads=10 --time=30 --report-interval=30 run
+ 
+ 
+ 
+测试cpu 素数发生器 
+sysbench --cpu-max-prime=10000 --threads=2 cpu run
+sysbench --cpu-max-prime=10000 --threads=4 cpu run
+sysbench --cpu-max-prime=10000 --threads=8 cpu run
+
+测试fileio
+生成文件
+sysbench --file-total-size=1G fileio prepare
+测试随机读写
+sysbench --file-total-size=1G --file-test-mode=rndrw --time=300 --max-requests=0 fileio run
+清理
+sysbench --file-total-size=1G fileio cleanup
+
+官网
+https://github.com/akopytov/sysbench/
+
+curl -s https://packagecloud.io/install/repositories/akopytov/sysbench/script.rpm.sh | sudo bash
+sudo yum -y install sysbench
+
+
+
+https://github.com/Percona-Lab/sysbench-tpcc
+
+https://github.com/huajiashe-byte/sysbenchx
+
+sysbench oltp_read_write.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --mysql-db=sbtest --threads=10 --table_size=500 --tables=100000 --time=1000 --histogram --report-interval=1 --db-ps-mode=disable --table_columns=20 --point_selects=1 --trx_read_nums=2 --trx_write_nums=2 run
+
+sysbench oltp_read_write.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --mysql-db=sbtest --threads=10 --table_size=500 --tables=100000 --time=10 --histogram --report-interval=1 --db-ps-mode=disable --table_columns=20 --point_selects=1 --trx_read_nums=2 --trx_write_nums=2 run
+
+
+---
+char 字段长度改大
+
+sysbench oltp_common.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --threads=10 --table_size=10000 --tables=10 --table_columns=20 prepare
+
+sysbench oltp_read_write.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --threads=2 --table_size=10 --tables=10 --time=30 --histogram --report-interval=1 --db-ps-mode=disable --table_columns=20 --point_selects=1 --trx_read_nums=2 --trx_write_nums=2 run
+
+
+
+----
+
+
+sysbench oltp_common2.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --threads=1 --table_size=0 --tables=1 --table_columns=20 cleanup
+sysbench oltp_common2.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --threads=1 --table_size=0 --tables=1 --table_columns=20 prepare
+
+sysbench oltp_write_only2.lua --mysql_storage_engine=innodb --db-driver=mysql  --mysql-host=192.168.8.60 --mysql-port=3306 --mysql-user=root --mysql-password=Accp1234  --mysql-db=sbtest --threads=1 --table_size=20000 --tables=1 --time=10 --histogram --report-interval=1 --db-ps-mode=disable --table_columns=20  --delete_inserts=20000  run
+
+
+待测试验证的参数:
+innodb_buffer_pool_size 建议值是物理内存的一半，当前是4G
+binlog_cache_size       当前是4M
+max_binlog_cache_size   当前是512M
+wsrep_slave_threads     当前是1
+
+
+oa/pit打开慢查询
+set global slow_query_log='ON';
+set global long_query_time = 1;
+set global log_queries_not_using_indexes = 1;
+
+show global status like 'Slow_queries';
+
+pt-query-digest ./middle1-slow.log
+参数 
+ --since 'yyyy-mm-dd [hh:mm:ss]'  --until '' 或 --since 12h 即12h前开始统计

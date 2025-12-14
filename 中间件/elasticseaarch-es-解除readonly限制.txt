@@ -1,0 +1,6 @@
+curl -XPUT -H "Content-Type: application/json" http://127.0.0.1:9200/_all/_settings -d '{"index.blocks.read_only_allow_delete": null}'
+
+
+curl -XPUT 'http://localhost:9200/test/_doc/1?pretty' -H 'Content-Type: application/json' -d '{"user": "kimchy"}'
+
+curl -XGET 'http://localhost:9200/test/_doc/1?pretty=true'

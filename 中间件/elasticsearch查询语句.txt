@@ -1,0 +1,58 @@
+1. 通过es自带客户端查询
+在es安装目录bin/下
+./elasticsearch-sql-cli
+
+注： 如果报错，可以手动编辑这个文件，将里面的路径改为绝对路径
+
+常用语句
+show tables;
+desc xxxx;
+select x from x;
+
+2. 通过http查询
+curl 'http://192.168.8.60:9200/_sql?format=txt' \
+ -H 'Content-Type: application/json' \
+  -d $'{\n    "query": "select instances.system.system_name,instances.host.hostname from instances where mapUrl.nameKey =\'system.sub_system.set.layer.group.app.host\'"\n    }'
+
+  format=  csv txt json yaml
+
+
+------------------------
+执行搜索有两种基本方法：一种是通过REST请求URI发送搜索参数，另一种是通过REST请求主体（body形式）发送搜索参数。请求主体方法表现形式更强大，用更可读的JSON格式定义搜索
+
+GET /索引名/_search?q=搜索关键词
+可以加上 &sort=字段名:asc排序
+可以加上 &pretty 美化展示
+
+ curl 'http://192.168.8.60:9200/instances/_search?q=2fX34fOTp8oWoFxZjpD6EM&pretty'
+
+
+ filter_path
+
+---
+备份方法一： reindex
+
+POST /_reindex
+{
+  "source":{
+    "index":"instances"
+  },
+  "dest":{
+    "index":"bak216_instances"
+  }
+}
+
+创建别名  add 删除别名 remove
+
+POST /_alias
+{
+  "actions":[
+    {"add":{
+      "index":"new_instances",
+      "alias":"instances"
+    }
+  ]}
+}
+
+----
+模拟数据 https://raw.githubusercontent.com/dakrone/elasticsearch/7.8/docs/src/test/resources/accounts.json

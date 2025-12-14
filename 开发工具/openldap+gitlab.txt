@@ -1,0 +1,186 @@
+
+https://blog.csdn.net/wangshui898/article/details/118069503
+
+cat openldap/docker-compose.yml 
+version: "3"
+services:
+  openldap:
+    container_name: openldap
+    image: osixia/openldap:1.5.0-amd64
+    ports:
+      - 389:389
+      - 636:636
+    command:
+      - --copy-service
+    volumes:
+      - /etc/localtime:/etc/localtime
+      - ./data/openldap/data:/var/lib/ldap
+      - ./data/openldap/conf:/etc/ldap/slapd.d   
+    environment:
+      LDAP_TLS_VERIFY_CLIENT: never
+      LDAP_ORGANISATION: git
+      LDAP_DOMAIN: git.com.cn
+      LDAP_ADMIN_PASSWORD: GIT@Ldap
+      LDAP_CONFIG_PASSWORD: GIT@Ldap
+    networks:
+      - openldap
+
+  phpldapadmin:
+    container_name: phpldapadmin
+    image: osixia/phpldapadmin:0.9.0-amd64
+    links:
+      - openldap
+    depends_on:
+      - openldap
+    ports:
+      - 8099:80
+    volumes:
+      - /etc/localtime:/etc/localtime
+    environment:
+      - PHPLDAPADMIN_LDAP_HOSTS=172.30.1.2
+      - PHPLDAPADMIN_HTTPS=false
+    networks:
+      - openldap
+
+networks:
+  openldap:
+
+
+
+
+cn=admin,dc=git,dc=com,dc=cn
+
+
+cat > add_ou.ldif << EOF
+dn: ou=Group,dc=git,dc=com,dc=cn
+objectClass: organizationalUnit
+objectClass: top
+ou: Group
+
+dn: ou=People,dc=git,dc=com,dc=cn
+objectClass: organizationalUnit
+objectClass: top
+ou: People
+
+dn: ou=cn,dc=git,dc=com,dc=cn
+objectClass: organizationalUnit
+objectClass: top
+ou: cn
+
+EOF
+
+
+
+
+
+cat > add_custom_ou.ldif << EOF
+dn: ou=GitLab,ou=Group,dc=git,dc=com,dc=cn
+objectClass: organizationalUnit
+objectClass: top
+ou: GitLab
+
+dn: ou=Users,ou=People,dc=git,dc=com,dc=cn
+objectClass: organizationalUnit
+objectClass: top
+ou: Users
+
+dn: ou=Admin,ou=People,dc=git,dc=com,dc=cn
+objectClass: organizationalUnit
+objectClass: top
+ou: Admin
+
+EOF
+
+cat > group_gitlab.ldif << EOF
+dn: cn=users,ou=GitLab,ou=Group,dc=git,dc=com,dc=cn
+objectClass: posixGroup
+objectClass: top
+cn: users
+gidNumber: 4002
+
+EOF
+
+cat > xiaoming.ldif << EOF
+dn: cn=xiaoming,ou=Users,ou=People,dc=git,dc=com,dc=cn
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+cn: xiaoming
+sn: xiao
+uid: xiaoming
+userPassword: 123456
+uidNumber: 44001
+gidNumber: 4002
+homeDirectory: /home/users/xiaoming
+mail: xiaoming@test.com.cn
+title: add user xiaoming
+
+EOF
+
+ldapadd -x -H ldap://127.0.0.1:389 -D "cn=admin,dc=git,dc=com,dc=cn" -w "GIT@Ldap" -f xiaoming.ldif
+
+
+
+ldappasswd -x -H ldap://127.0.0.1:389 -D "cn=admin,dc=git,dc=com,dc=cn" -w "GIT@Ldap" "cn=xiaoming,ou=Users,ou=People,dc=git,dc=com,dc=cn"
+JDTw4FYf
+
+----
+
+version: '3'
+services:
+  web:
+    image: 'gitlab/gitlab-ee:latest'
+    restart: always
+    hostname: 'gitlab.example.com'
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'https://gitlab.example.com'
+        # Add any other gitlab.rb configuration here, each on its own line
+    ports:
+      - '80:80'
+      - '443:443'
+      - '2222:22'
+    volumes:
+      - './git_data/config:/etc/gitlab'
+      - './git_data/logs:/var/log/gitlab'
+      - './git_data/data:/var/opt/gitlab'
+    shm_size: '256m'
+
+
+docker exec -it gitlab editor /etc/gitlab/gitlab.rb
+
+gitlab_rails['ldap_enabled'] = true
+gitlab_rails['prevent_ldap_sign_in'] = false
+
+gitlab_rails['ldap_servers'] = YAML.load <<-'EOS' #注意结尾的EOS也得解注释
+   main:
+      host: ldap的ip地址
+      port: ldap的port
+      uid: gitlab登录输入的username，对应ldap中哪个字段 
+      bind_dn: ldap管理员用户 比如 'cn=admin,dc=git,dc=com,dc=cn'
+      password: ldap管理员密码
+      encryption: plain #其实是ldap是否启用了tls，没启用就用plain
+      base: 在哪里搜索用户 比如 'ou=Users,ou=People,dc=git,dc=com,dc=cn'
+            假设登录用户写xiaoming，就会在'ou=Users,ou=People,dc=git,dc=com,dc=cn'中搜索
+      user_filter: '' 先留空
+      attributes: #这个是用来表明 gitlab中某些字段与ldap中的对应关系
+        username: ['uid']  #gitlab中显示的用户名，对应ldap中哪个字段? 可能是
+        email： ['mail'] #对应ldap中的邮箱字段名
+
+
+gitlab-ctl reconfigure #使配置生效
+
+gitlab-rake gitlab:ldap:check #验证gitlab中ldap配置是否正确 ，正常应该能查询出用户
+
+比如 
+Checking LDAP ...
+
+LDAP: ... Server: ldapmain
+LDAP authentication... Success
+LDAP users with access to your GitLab server (only showing the first 100 results)
+        DN: cn=xiaoming,ou=users,ou=people,dc=git,dc=com,dc=cn   uid: xiaoming
+        DN: cn=xiaoliang,ou=users,ou=people,dc=git,dc=com,dc=cn  uid: 00044002
+
+Checking LDAP ... Finished
+
+登录时，用的是查询到的那个uid

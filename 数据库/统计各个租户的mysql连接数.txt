@@ -1,0 +1,3 @@
+mysql -uroot -p')&09@zzy.com' -e 'show processlist'|awk '{COUNT[$2]++;SUM+=$2}END{for (i in COUNT){SUM+=COUNT[i];printf "%s\t%s\n",i,COUNT[i]};print "SUM",SUM}'|sort -k2n
+
+mysql -uroot -p')&09@zzy.com' -e 'show processlist'|grep -v Sleep|awk '{COUNT[$2]++;SUM+=$2}END{for (i in COUNT){SUM+=COUNT[i];printf "%s\t%s\n",i,COUNT[i]};print "SUM",SUM}'|sort -k2n

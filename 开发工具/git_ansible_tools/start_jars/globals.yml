@@ -1,0 +1,33 @@
+---
+restart_eureka: no
+eureka_dest_dir: "/opt/yl/eureka"
+
+restart_config_server: no
+config_server_dest_dir: "/opt/yl/config-server"
+
+restart_application_management_server: yes
+application_management_server_dest_dir: "/opt/yl/application-management-server"
+
+restart_dispatch_server: yes
+dispatch_server_dest_dir: "/opt/yl/dispatch-server"
+
+
+restart_system_server: yes
+system_server_dest_dir: "/opt/yl/system-server"
+
+restart_workflow_definition_server: yes
+workflow_definition_server_dest_dir: "/opt/yl/workflow-definition-server"
+
+restart_workflow_engine_server: yes
+workflow_engine_server_dest_dir: "/opt/yl/workflow-engine-server"
+
+restart_zuul: yes
+zuul_dest_dir: "/opt/yl/zuul"
+
+start_conf:
+  sjtu01:
+    profile: "sjtu"
+  sjtu02:
+    profile:
+  sjtu03:
+    profile:

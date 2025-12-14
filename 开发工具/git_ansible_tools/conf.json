@@ -1,0 +1,15 @@
+{
+  "src": {
+    "url": "http://172.16.35.13:10080",
+    "username": "wuwei",
+    "password": "99cloud@SH"
+  },
+  "dest": {
+    "url": "http://172.16.185.72:10080",
+    "username": "wuwei",
+    "password": "99cloud@SH"
+  },
+  "project_list": [
+    "yl-template/filecompar"
+  ]
+}

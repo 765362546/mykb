@@ -1,0 +1,39 @@
+[spring]
+sjtu01 ansible_host=202.120.58.26 ansible_ssh_user=root ansible_ssh_pass=Root1234 ansible_ssh_port=3510
+sjtu02 ansible_host=202.120.58.26 ansible_ssh_user=root ansible_ssh_pass=Root1234 ansible_ssh_port=3511
+sjtu03 ansible_host=202.120.58.26 ansible_ssh_user=root ansible_ssh_pass=Root1234 ansible_ssh_port=3512
+#202.120.58.26 ansible_ssh_user=root ansible_ssh_pass=Root1234 ansible_ssh_port=3510
+#172.16.35.10 ansible_ssh_user=root ansible_ssh_pass=Root1234
+#172.16.35.11 ansible_ssh_user=root ansible_ssh_pass=Root1234
+#172.16.35.12 ansible_ssh_user=root ansible_ssh_pass=Root1234
+
+
+[eureka:children]
+spring
+
+[config-server:children]
+spring
+
+[application-management-server:children]
+spring
+
+[dispatch-server:children]
+spring
+
+[system-server:children]
+spring
+
+[workflow-definition-server:children]
+spring
+
+[workflow-engine-server:children]
+spring
+
+[zuul:children]
+spring
+
+[xxl-job:children]
+spring
+
+[ansible-executor:children]
+spring

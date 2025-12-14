@@ -1,0 +1,40 @@
+version: "3.7"
+services:
+  elasticsearch:
+    image: elasticsearch:7.4.1
+    ports:
+      - "9200:9200"
+    environment:
+      - TZ="Asia/Shanghai"
+      - cluster.name=docker-cluster
+      - bootstrap.memory_lock=true
+      - "ES_JAVA_OPTS=-Xms768m -Xmx768m"
+    #  - "discovery.zen.ping.unicast.hosts=elasticsearch"
+      - discovery.type=single-node
+    volumes:
+      - ./data/es_data:/usr/share/elasticsearch/data
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+  mq:
+    image: rabbitmq:3.8.2-management-alpine
+    restart: always
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+    environment:
+      TZ: "Asia/Shanghai"
+      RABBITMQ_DEFAULT_USER: "${rabbitUsername}"
+      RABBITMQ_DEFAULT_PASS: "${rabbitPassword}"
+  mysql:
+    image: mariadb:10.5
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --ignore-db-dir=lost+found --max-connections=1200 --max-user-connections=1000 --lower_case_table_names=1
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      - ./sql/createdb.sql:/docker-entrypoint-initdb.d/createdb.sql
+    environment:
+      MYSQL_ROOT_PASSWORD: "${mysqlPassword}"
+      TZ: "Asia/Shanghai"

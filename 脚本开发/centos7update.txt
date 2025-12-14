@@ -1,0 +1,153 @@
+https://wiki.almalinux.org/elevate/ELevating-CentOS7-to-AlmaLinux-9.html
+
+https://docs.redhat.com/zh-cn/documentation/red_hat_enterprise_linux/8/html-single/upgrading_from_rhel_7_to_rhel_8/index
+
+BOOTPROTO=static
+DEVICE=eth0
+MTU=1500
+ONBOOT=yes
+TYPE=Ethernet
+USERCTL=no
+IPADDR=172.16.151.169
+PREFIX=24
+GATEWAY=172.16.151.1
+DNS=114.114.114.114
+
+
+yum install https://raw.repo.almalinux.org/elevate/elevate-release-latest-el7.noarch.rpm -y
+
+yum install -y leapp-upgrade leapp-data-rocky
+leapp preupgrade
+
+cat /var/log/leapp/answerfile
+
+less /var/log/leapp/leapp-report.txt
+
+leapp answer --section remove_pam_pkcs11_module_check.confirm=True
+
+
+rmmod floppy
+rmmod pata_acpi
+
+leapp upgrade 
+
+---- 网卡命名问题，不能是ethX这种旧方式
+Detected multiple physical network interfaces where one or more use kernel naming (e.g. eth0)
+
+修改 network-scripts 下 ifcfg-ethX 内容以及文件名
+修改  70-persistent-net.rules  --- 没好使
+修改 /etc/default/grub net.ifnames=1 biosdevname=0   --- 没好使
+直接 ip link set eth0 name eno0 
+直接 ip link set eth1 name eno1
+
+leapp upgrade 
+
+reboot
+
+======================
+
+rpm -qa | grep el7  #检查没升级的旧版本包
+
+openvswitch 异常  手动卸载、安装高版本
+python2 的一些包 包括openstack命令 受影响
+
+使用814的rocky8.6yum源，重新安装这些包
+
+docker 容器无法启动，报错  ；新建容器也不行
+
+docker: Error response from daemon: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: exec: "/nginx-ingress": stat /nginx-ingress: permission denied: unknown.
+ERRO[0000] error waiting for container: context canceled
+
+咨询chatgpt之后，使用docker二进制包的方式，成功
+
+dnf remove docker*
+
+curl -LO https://download.docker.com/linux/static/stable/x86_64/docker-24.0.7.tgz
+cp docker/* /usr/bin/
+
+vi /etc/systemd/system/docker.service
+[Unit]
+Description=Docker Application Container Engine
+Documentation=https://docs.docker.com
+After=network-online.target firewalld.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/dockerd
+ExecReload=/bin/kill -s HUP $MAINPID
+TimeoutSec=0
+Restart=always
+StartLimitBurst=3
+StartLimitInterval=60s
+LimitNOFILE=1048576
+LimitNPROC=1048576
+LimitCORE=infinity
+Delegate=yes
+KillMode=process
+OOMScoreAdjust=-500
+
+[Install]
+WantedBy=multi-user.target
+
+
+
+============================
+升到 9
+
+https://raw.repo.almalinux.org/elevate/elevate-release-latest-el8.noarch.rpm
+vi /etc/yum.conf
+rpm -qa | grep el7
+rpm -e --nodeps kernel-3.10.0-1160.el7.x86_64 elevate-release-1.0-2.el7.noarch leapp-0.18.0-2.el7.noarch leapp-upgrade-el7toel8-0.21.0-5.el7.elevate.1.noarch leapp-data-rocky-0.5-1.el7.20241127.noarch python2-leapp-0.18.0-2.el7.noarch
+rpm -qa |grep el7 |xargs -n 100 -I{} rpm -e --nodeps {};
+
+rpm -qa | grep elevate
+rpm -qa | grep leapp
+
+rpm -e --nodeps leapp-deps-el8-5.0.8-100.202411180921Z.f50e3474.main.el8.noarch leapp-repository-deps-el8-5.0.8-100.202411180921Z.f50e3474.main.el8.noarch
+rm -fr /root/tmp_leapp_py3
+
+vi /etc/dnf/dnf.conf
+
+dnf clean all
+
+rpm -q gpg-pubkey --qf '%{NAME}-%{VERSION}-%{RELEASE}\t%{SUMMARY}\n'
+rpm -e gpg-pubkey-f4a80eb5-53a7ff4b gpg-pubkey-81b961a5-64106f70
+
+rpm -q gpg-pubkey --qf '%{NAME}-%{VERSION}-%{RELEASE}\t%{SUMMARY}\n' |awk '{print $1}' |xargs -n 100 rpm -e
+
+mv /etc/sysconfig/network-scripts/ifcfg-eth0 /etc/sysconfig/network-scripts/ifcfg-eth0.bak
+
+yum install -y http://repo.almalinux.org/elevate/elevate-release-latest-el$(rpm --eval %rhel).noarch.rpm
+
+yum install -y leapp-upgrade leapp-data-rocky
+leapp preupgrade
+
+less /var/log/leapp/leapp-report.txt
+cat /var/log/leapp/answerfile
+
+dnf remove rocky-logos-86.3-1.el8.x86_64
+
+leapp upgrade
+
+leapp upgrade
+
+systemctl enable  NetworkManager
+
+reboot
+
+rpm -qa |grep el8 |xargs -n 100 -I{} rpm -e --nodeps {};
+
+需要重新安装
+dnf install centos-release-nfv-openvswitch.noarch
+dnf install openvswitch2.17
+systemctl enable --now openvswitch.service
+
+dnf install python3-openstackclient.noarch python3-openstacksdk.noarch
+
+
+pip3 install kolla-ansible.tar.gz
+pip3 uninstall ansible-core
+pip3 install ansible==2.9.27
+
+pip3 install ansible-2.9.27.tar.gz openstackclient-4.0.0-py2.py3-none-any.whl openstacksdk-4.5.0-py3-none-any.whl python_*.whl

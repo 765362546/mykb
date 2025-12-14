@@ -1,0 +1,39 @@
+
+通过变量的方式，传递 skywalking服务器地址和当前节点服务名
+
+
+
+JAVA_AGENT: -javaagent:{{ WORKDIR }}/agent/skywalking-agent.jar
+SKYWALKING_SERVER: 172.20.151.34:11800
+
+JAVA_OPTS: -Xms1024m -Xmx2048m -XX:+UseG1GC {{ JAVA_AGENT }}
+
+
+SW_AGENT_COLLECTOR_BACKEND_SERVICES: "{{ SKYWALKING_SERVER }}"
+SW_AGENT_NAME: "autoops_{{inventory_hostname}}"
+
+
+
+
+
+注： 使用了ansible中jinja格式
+
+---
+- hosts: autoops:ansible-executor
+  gather_facts: no
+  tasks:
+  - name: copy sky agent
+    unarchive:
+      src: agent.zip
+      dest: /DRONLAPS/usr/dr_onlas/yl/
+      owner: dr_onlas
+      group: dr_onlas
+
+---
+https://github.com/apache/skywalking/blob/master/docker/docker-compose.yml
+
+https://github.com/apache/skywalking-client-js#quick-start
+https://github.com/apache/skywalking-java
+
+https://skywalking.apache.org/docs/main/v8.8.0/en/setup/backend/configuration-vocabulary/
+

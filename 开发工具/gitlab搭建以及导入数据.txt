@@ -1,0 +1,64 @@
+gitlab搭建 (docker版)
+
+docker和docker-compose安装，略
+
+需要提前准备后从生产导出的git仓库文件
+
+
+1. 导入镜像
+
+docker image load < gitlab-ce.img.tar.gz
+
+2. 配置docker-compose.yml
+
+tar vxzf docker_gitlab_compose.tar.gz
+
+cd gitlab
+
+vi docker-compose.yml
+主要是端口信息
+
+3. 启动
+docker-compose up -d
+
+4. 页面上登录，配置密码
+
+
+5. 添加group
+group名称需要跟生产保持一致
+
+6. 创建token
+获取Access Tokens
+
+  1. 登录gitlab网页，右上角下拉框，点击Settings；
+  2. 点击左侧菜单栏Access Tokens；
+  3. Name中输入自定义名称，Socpes中勾选api，点击Create personal access token。
+  4. 复制新的access token
+
+
+--------
+导入数据到新搭建的git
+
+cd /data/iris-ansible/tools/migrate
+修改  globals.yml 
+修改里面的 push段 git地址
+buffer_path地址 即 从生产上pull下来的仓库文件地址，提前拷过来
+access_token 上一步创建的token
+
+project_list 需要跟生产上的一致
+
+执行导入
+
+ansible-playbook -e @globals.yml -e action="push" all.yml
+
+完成后，去git界面上检查下
+
+
+
+-----------
+数据库中修改git地址
+use autoops;
+select GIT_ADDRESS from yl_task_template;
+update yl_task_template set GIT_ADDRESS=REPLACE(GIT_ADDRESS,'old','new')
+
+

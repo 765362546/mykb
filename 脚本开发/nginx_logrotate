@@ -1,0 +1,16 @@
+/opt/nginx/log/*log {
+    daily
+    rotate 7
+    dateext
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 640 uusafe uusafe
+    sharedscripts
+    postrotate
+        [ -f /opt/nginx/log/nginx.pid ] && /bin/kill -USR1 $(cat /opt/nginx/log/nginx.pid 2>/dev/null) 2>/dev/null
+        [ -f /opt/nginx/log/nginx-ui.pid ] && /bin/kill -USR1 $(cat /opt/nginx/log/nginx-ui.pid 2>/dev/null) 2>/dev/null
+    endscript
+}
+

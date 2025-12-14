@@ -1,0 +1,121 @@
+loki promtail
+
+ansible-galaxy install softasap.sa_loki
+ansible-galaxy install softasap.sa_loki_promtail
+
+
+https://grafana.com/docs/loki/latest/installation/
+
+https://grafana.com/docs/loki/latest/getting-started/get-logs-into-loki/
+
+https://grafana.com/docs/loki/latest/clients/promtail/configuration/
+
+https://grafana.com/docs/loki/latest/getting-started/logcli/
+
+https://grafana.com/docs/loki/latest/getting-started/grafana/
+
+https://grafana.com/docs/loki/latest/logql/
+
+https://grafana.com/docs/loki/latest/clients/promtail/pipelines/
+
+https://grafana.com/docs/loki/latest/clients/promtail/stages/timestamp/
+
+https://blog.csdn.net/weixin_44997607/article/details/108419144
+
+https://www.cnblogs.com/lemanlai/p/13635799.html
+
+https://grafana.com/docs/loki/latest/getting-started/logcli/
+
+https://grafana.com/docs/loki/latest/configuration/
+
+export LOKI_ADDR=http://localhost:3100
+logcli
+
+
+日志查询类
+
+log stream selector
+{ app="mysql"}
+
+
+log pipeline
+
+匹配的内容，可以用双引号 也可以用 反引号
+
+包含三类
+
+line filter expression  
+    filter operation:
+        |=: Log line contains string
+        !=: Log line does not contain string
+        |~: Log line contains a match to the regular expression
+        !~: Log line does not contain a match to the regular expression
+
+label filter expression  
+     标签名 操作符 值    =,!=,=~,!~  and or
+
+Parser expression
+    从日志中提取 额外 '标签'
+    支持的parsers： json logfmt pattern regexp unpack
+
+    json: 日志内容本身需要是json格式的，用这个，可以把每一个key做成标签 注意，子元素的标签名是 父元素_子元素； 也支持参数，用于指定标签，比如将多个的值合并成一个标签
+
+    logfmt: 日志格式需要是 a=1 b=2 c=xx 这种格式的，提取成 key=value
+
+    pattern: 自定义规则提取 | pattern "<pattern-expression>"  提取的标签名 用  <标签名>  不想提取成标签的 用 <_>
+      示例
+      | pattern  `<ip> - - <_> "<method> <uri> <_>" <status> <size> <_> "<agent>" <_>`
+      可以匹配
+      0.191.12.2 - - [10/Jun/2021:09:14:29 +0000] "GET /api/plugins/versioncheck HTTP/1.1" 200 2 "-" "Go-http-client/2.0" "13.76.247.102, 34.120.177.193" "TLSv1.2" "US" ""
+
+    regexp： 通过正则提取  | regexp "<re>"  关键词 ?P<name>
+      示例 
+      | regexp "(?P<method>\\w+) (?P<path>[\\w|/]+) \\((?P<status>\\d+?)\\) (?P<duration>.*)" 
+      可以匹配 POST /api/prom/api/v1/query_range (200) 1.5s
+  
+    unpack： 也是用于处理json格式的 不常用
+
+Line format expressioin
+    用来rewrite每行日志的内容---显示的
+    比如一行内容太多，想只显示一部分
+    使用方法  | line_format "{{.label_name}}"
+
+Labels format expressioin
+      label_format  用来 重命名、修改、增加 标签  
+      比如 dst="{{.status}} {{.query}}" 
+
+
+实战
+
+autoops日志
+
+log4j2中的配置
+%d{${LOG_DATEFORMAT_PATTERN}} ${LOG_LEVEL_PATTERN}[%X{X-B3-TraceId},%X{X-B3-SpanId}] %pid --- [%t] %-40.40c{1.} : %m%n${sys:LOG_EXCEPTION_CONVERSION_WORD}
+
+1. 先按上述块切分  需要注意 并不是所有行 traceid都有值
+2. 重写ts 用每行的日志代替
+3. 只展示部分
+4. 排序？
+
+2021-11-09 17:33:46.862 INFO[5b84b69478e834cb,d1d98808dcc91c5d] 12302 --- [pool-4-thread-7] n._.j.t.a.TaskSchedulingCenterService : >>>>>>>>: 同步执行器资源状态:ExecutorResourceStatusEvent(executorName=192.168.8.57, executorAddress=192.168.8.57:10001, executorType=ansible, tags=[default, 业务执行器1, 业务执行器3, 业务执行器5, 业务执行器7, 业务执行器9, 业务执行器11], cpu=0.00, memory=1597.60, disk=9505.81)
+
+| pattern `<time> <level>[<traceid>,<spanid>] <pid> --- [<thread>] <classname> : <msg>` 
+
+| regexp `(?P<time>[0-9 :.-]+) (?P<level>(INFO|WARN|DEBUG))[ ]*\[(?P<traceid>.*),(?P<spanid>.*)\] (?P<pid>[0-9]+) --- \[(?P<thread>.*)\] (?P<classname>.*) : (?P<msg>.*)`
+
+| line_format "{{.time}} {{.msg}}"
+
+
+
+指标查询类
+   --- 暂不深入研究，貌似可以用于分析各个环节的耗时
+
+
+
+   log_format  xtsformat  '[$remote_addr] - [$time_local] [$content_length] [$request] '
+                           '[$status] $body_bytes_sent [$request_time] '
+                           '[$http_x_forwarded_for] [$upstream_connect_time] [$upstream_header_time] [$upstream_response_time] [$upstream_addr]';
+
+{filename="/home/nginx/up_drpnonl/logs/access.log"}
+| pattern `[<remote_addr>] - [<time_local>] [<content_length>] [<method> <request_url> <_>] [<status>] <body_bytes_sent> [<request_time>]<_>`
+|line_format "{{.request_time}} {{.method}} {{.request_url}} " | request_time > 0.01

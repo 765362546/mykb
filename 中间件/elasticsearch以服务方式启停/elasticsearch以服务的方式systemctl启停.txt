@@ -1,0 +1,48 @@
+elasticsearch 
+手动方式启停
+
+su - elasticsearch -c "sh /opt/elasticsearch-7.0.0/bin/elasticsearch -d -p /opt/elasticsearch-7.0.0/pid"
+
+注意 -d 是以 daemonize 方式启动，关闭时，使用  kill {pid} 的方式，注意，不要使用-9
+
+
+以服务的方式
+
+vim /usr/lib/systemd/system/elasticsearch.service
+
+[Unit]
+Description=elasticsearch
+[Service]
+User=elasticsearch
+LimitNOFILE=100000
+LimitNPROC=100000
+Environment=ES_HOME=/opt/elasticsearch-7.0.0
+Environment=ES_PATH_CONF=/opt/elasticsearch-7.0.0/config/
+ExecStart=/opt/elasticsearch-7.0.0/bin/elasticsearch -p /opt/elasticsearch-7.0.0/pid
+
+[Install]
+WantedBy=multi-user.target
+
+
+--------------------
+注意，以服务的方式启动时，不能添加-d，否则无法启动
+
+添加完成后
+
+systemctl daemon-reload
+
+启动
+systemctl start elasticsearch
+停止
+systemctl stop elasticsearch
+查看状态
+systemctl status elasticsearch
+
+开机自启
+systemctl enable elasticsearch
+---------------------
+注意：
+手动方式启动的，无法通过服务方式关闭
+如果通过服务的方式，且配置了开机自启，请删除rc.local中的elasticsearch启动命令
+
+

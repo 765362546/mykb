@@ -1,0 +1,93 @@
+https://www.cnblogs.com/yinzhou/p/11091180.html
+https://www.cnblogs.com/afterdawn/p/9057448.html
+
+
+通过：rabbitmqctl status查看运行情况、rabbitmqctl list_users查看当前用户、以下命令增加一个新用户：
+
+rabbitmqctl add_user username password
+rabbitmqctl set_permissions username ".*" ".*" ".*"
+rabbitmqctl set_user_tags username administrator
+
+修改密码：rabbitmqctl change_password username newpassowrd
+
+删除指定的用户：rabbitmqctl delete_user username 
+
+列出所有queue：rabbitmqctl list_queues
+
+列出指定queue的信息：rabbitmqctl list_queues [the queue name] messages_ready messages_unacknowledged
+
+列出所有exchange：rabbitmqctl list_exchanges
+
+列出所有binding：rabbitmqctl list_bindings
+
+安装基于web的管理插件：rabbitmq-plugins.bat enable rabbitmq_management
+
+----------
+rabbitmq-plugins enable rabbitmq_management
+
+rabbitmqctl add_user rabbitadmin "xxxxx"
+rabbitmqctl set_user_tags rabbitadmin administrator
+rabbitmqctl set_permissions -p / rabbitadmin '.*' '.*' '.*'
+
+rabbitmqctl delete_user guest
+
+------------------
+故障节点，重新加入集群
+
+rabbitmqctl cluster_status
+
+rabbitmqctl stop_app 
+rabbitmqctl reset
+rabbitmqctl join_cluster rabbit@server1
+rabbitmqctl start_app
+
+rabbitmqctl cluster_status
+
+------
+设置ha模式
+rabbitmqctl set_policy -p / ha-all "^" '{"ha-mode":"all"}'
+
+
+
+----------
+删除所有队列
+
+
+rabbitmqctl list_queues --quiet |awk '{if (NR>1){print $1}}'|xargs -I{} rabbitmqctl delete_queue {}
+
+
+---------------
+某队列在web页面能看到，且显示NAN，使用命令行rabbitmqctl list_queues 查看，发现没有该队列
+
+https://blog.csdn.net/Mr_Malei/article/details/121980796
+
+https://www.cnblogs.com/rockstics/p/14201194.html
+
+https://blog.csdn.net/weixin_42574365/article/details/118341818
+
+
+rabbitmqctl eval 'Q={resource,<<"/">>,queue,<<"notifications.info">>},rabbit_amqqueue:internal_delete(Q,<<"cli">>).'
+
+===========================
+
+####
+rabbitmqctl list_queues 命令无法列出nan的队列
+
+rabbitmq 队列长度检查 巡检方法修正:
+使用rabbitmqctl list_queues无法列出异常队列，这种异常队列无法读写，会影响平台功能
+在rabbitmq web页面能够看到message ready为NaN；
+
+修正巡检方法为通过api查询所有队列状态，并过滤出队列长度不为0的 （异常队列长度为null）
+接口说明:  curl -u 用户名:密码 http://xxx:15672/api/queues 然后使用jq 命令过滤
+
+在控制一执行
+curl   "http://$(hostname -i):15672/api/queues" -u openstack:$(awk '/^rabbitmq_password/{print $2}' /etc/kolla/passwords.yml) | jq '.[]|select(.messages_ready!=0)|[.name,.messages_ready]' -c
+
+如果有null的，重复执行几次，确认该队列messages_ready一直为null，使用rabbitmqctl delete_queue xxx删除该队列，然后重新查询
+如果删除不掉 使用 rabbitmqctl eval 'Q={resource,<<"/">>,queue,<<"队列名称">>},rabbit_amqqueue:internal_delete(Q,<<"cli">>).'    强制删除
+
+for aa in `cat queues.txt`;do
+echo  "rabbitmqctl eval 'Q={resource,<<\"/\">>,queue,<<\"$aa\">>},rabbit_amqqueue:internal_delete(Q,<<\"cli\">>).'"
+done
+
+

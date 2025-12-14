@@ -1,0 +1,6 @@
+---
+- name: migrate task template url
+  gather_facts: false
+  hosts: localhost
+  tasks:
+    - include: "{{ action }}.yml"
