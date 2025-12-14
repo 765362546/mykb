@@ -1,0 +1,9 @@
+version: '3.7'
+
+services:
+  nexus:
+    image: sonatype/nexus3:3.31.1
+    volumes:
+      - "./data:/nexus-data"
+    ports:
+      - "9096:8081"

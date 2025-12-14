@@ -1,0 +1,13 @@
+---
+- name: add group
+  uri:
+    url: "{{ push.protcol }}://{{ push.host }}:{{ push.port }}/api/v4/groups"
+    method: POST
+    body_format: form-urlencoded
+    body:
+      name: '{{ item.group }}'
+      path: '{{ item.group }}'
+    headers:
+      PRIVATE-TOKEN: "{{ access_token }}"
+  with_list: "{{ project_list }}"
+  connection: local

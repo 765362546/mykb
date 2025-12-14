@@ -1,0 +1,16 @@
+type: subject
+
+body
+
+footer
+
+# - type: 
+#    feat(新特性), 
+#    fix(修改问题), 
+#    other(其他任何修改), 
+# - subject
+#   提交描述
+# - body:
+#    描述为什么修改, 做了什么样的修改, 以及开发的思路
+# - footer:
+#    放 Breaking Changes 或 Closed Issues

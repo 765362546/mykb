@@ -1,0 +1,33 @@
+---
+- name: please user ansible-playbook all.yml -e @globals.yml -e action=push
+  debug:
+    msg: ansible-playbook all.yml -e @globals.yml -e action=push
+  connection: local
+  run_once: true
+- name: delete {{ buffer_path }} dir
+  file:
+    path: "{{ buffer_path }}"
+    state: absent
+  connection: local
+  run_once: true
+
+- name: make sure dir {{ buffer_path }}  exists
+  file:
+    path: "{{ buffer_path }}"
+    state: directory
+  connection: local
+  run_once: true
+
+- name: pull every project
+  shell: git clone {{ pull_url }}/{{ item.group }}/{{ item.project }}.git
+  args:
+    chdir: "{{ buffer_path }}"
+  with_list: "{{ project_list }}"
+  connection: local
+
+- name: git remote add fetch address
+  shell: git remote add --mirror=fetch src {{ pull_url }}/{{ item.group }}/{{ item.project }}.git
+  args:
+    chdir: "{{ buffer_path }}/{{ item.project }}"
+  with_list: "{{ project_list }}"
+  connection: local

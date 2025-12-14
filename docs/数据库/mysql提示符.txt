@@ -1,0 +1,25 @@
+修改提示符
+方法一：
+[mysql] 
+prompt=mysql(\\u@\\h:\\d)> 
+
+方法二：
+mysql -uroot -p --prompt="\\u@\\h:\\d \\r:\\m:\\s>"
+
+
+
+自动补全
+
+mysql -u root -p --auto-rehash
+
+[mysql]
+auto-rehash
+
+
+------------
+[mysql]
+user=root
+password=
+#host=
+prompt=mysql(\\u@\\h:\\d)> 
+auto-rehash

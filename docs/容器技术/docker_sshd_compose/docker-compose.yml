@@ -1,0 +1,25 @@
+version: '3.7'
+#可以全局替换test
+#全局变量，可以在.env里定义
+services:
+  test:
+    build: 
+      context: ./sshd
+    image: test:$VER
+    privileged: true
+    command: /opt/run.sh
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro 
+      #- ./src:/opt
+      #- ./data:/data
+      - $APP_BASE:/opt
+      - $DATA_BASE:/data
+      - ./run.sh:/opt/run.sh
+    networks:
+      - test-net
+    ports: 
+      - "9072:9072"
+      - "2222:22"
+networks:
+        test-net:

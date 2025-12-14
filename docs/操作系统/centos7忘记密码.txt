@@ -1,0 +1,17 @@
+grub界面
+e
+编辑
+ro 改为 rw 
+init=/bin/sh
+
+quiet rhgb
+
+ctrl+x
+
+passwd
+xx
+xx
+
+touch /.autorelabel
+
+exec /sbin/init

@@ -1,0 +1,5 @@
+
+适用于row格式的binlog
+
+./mysqlbinlog -vv --base64-output=decode-rows mysql-binlog.000092 > mysql-binlog.000092.sql
+cat mysql-binlog.000092.sql |awk '/###/{if($0~/UPDATE|INSERT|SELECT|DELETE/)count[$2""$NF]++}END{for(i in count)print i,"\t",count[i]}'

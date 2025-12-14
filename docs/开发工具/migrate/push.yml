@@ -1,0 +1,35 @@
+---
+- name: delete old project
+  uri:
+    url: "{{ push.protcol }}://{{ push.host }}:{{ push.port }}/api/v4/projects/{{ item.group }}%2F{{ item.project }}"
+    method: DELETE
+    body_format: form-urlencoded
+    body:
+    - [ private_token, "{{ access_token }}" ]
+  ignore_errors: true
+  with_list: "{{ project_list }}"
+  connection: local
+
+- name: git remote remove push address
+  shell: git remote remove dest
+  args:
+    chdir: "{{ buffer_path }}/{{ item.project }}"
+  with_list: "{{ project_list }}"
+  connection: local
+  ignore_errors: true
+
+- name: git remote add push address
+  shell: git remote add --mirror=push dest {{ push_url }}/{{ item.group }}/{{ item.project }}.git
+  args:
+    chdir: "{{ buffer_path }}/{{ item.project }}"
+  with_list: "{{ project_list }}"
+  connection: local
+
+- name: git push dest
+  shell: git push dest
+  args:
+    chdir: "{{ buffer_path }}/{{ item.project }}"
+  with_list: "{{ project_list }}"
+  connection: local
+  ignore_errors: true
+

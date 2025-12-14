@@ -1,0 +1,54 @@
+---
+pull:
+  protcol: "http"
+  host: "172.16.35.15"
+  port: "10080"
+  username: "drpuser"
+  password: "Accp1234"
+
+push:
+  protcol: "http"
+  host: "145.8.35.24"
+  port: "8099"
+  username: "root"
+  password: "Accp1234"
+
+buffer_path: "/data/pkgs/yl"
+# 在gitlab中生成api的access_token 替换““中的部分
+access_token: "tMWxz4Rk-sXE8TDshgz7"
+
+project_list:
+  - { "group": "yl-template", "project": "baseline" }
+  - { "group": "yl-template", "project": "connectivitycheck" }
+  - { "group": "yl-template", "project": "copyfile" }
+  - { "group": "yl-template", "project": "createres-adduser" }
+  - { "group": "yl-template", "project": "createres-createfs" }
+  - { "group": "yl-template", "project": "createres-createvm" }
+  - { "group": "yl-template", "project": "createres-powerfs" }
+  - { "group": "yl-template", "project": "deployoperate" }
+  - { "group": "yl-template", "project": "emptyTask" }
+  - { "group": "yl-template", "project": "envcompare" }
+  - { "group": "yl-template", "project": "filecompar" }
+  - { "group": "yl-template", "project": "indicatoracquisition" }
+  - { "group": "yl-template", "project": "iptables_op" }
+  - { "group": "yl-template", "project": "packagedistribution" }
+  - { "group": "yl-template", "project": "planningtabledetection" }
+  - { "group": "yl-template", "project": "popcontrol" }
+  - { "group": "yl-template", "project": "securityprevention" }
+  - { "group": "yl-template", "project": "standardtask" }
+  - { "group": "yl-template", "project": "vm-resize" }
+  - { "group": "yl-template", "project": "vm-start" }
+  - { "group": "yl-template", "project": "vmstatus" }
+  - { "group": "yl-template", "project": "vmstop" }
+  - { "group": "yl-template", "project": "ylaction" }
+  - { "group": "yl-template", "project": "datacompare" }
+  - { "group": "yl-template", "project": "workflow-sanity-test" }
+#  - { "group": "yl-template", "project": "moray_stop" }
+#  - { "group": "yl-template", "project": "moray_start" }
+#  - { "group": "yl-template", "project": "common_template" }
+#  - { "group": "yl-template", "project": "db_dump_all_db" }
+#  - { "group": "yl-template", "project": "db_dump_all_tables" }
+#  - { "group": "yl-template", "project": "db_dump_part_table" }
+#
+pull_url: "{{ pull.protcol }}://{{ pull.username | urlencode() }}:{{ pull.password | urlencode() }}@{{ pull.host }}:{{ pull.port }}"
+push_url: "{{ push.protcol }}://{{ push.username | urlencode() }}:{{ push.password | urlencode() }}@{{ push.host }}:{{ push.port }}"

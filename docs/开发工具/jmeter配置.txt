@@ -1,0 +1,84 @@
+
+本地调试时，采用单节点jmeter
+实际运行时，由于需要启动多个线程，单节点性能不足，需要配置为分布式
+参考 
+http://jmeter.apache.org/usermanual/remote-test.html
+https://www.cnblogs.com/puresoul/p/4844539.html
+
+规划：
+使用漕河泾备机的三台服务器，作为jmeter server (作为agent)，对漕河泾环境进行压测
+三台备机地址信息
+172.20.151.181
+172.20.151.3
+172.20.151.61
+
+
+
+
+具体配置步骤：
+1. jmeter安装  server端
+依赖java环境 --- 已具备
+部署jmeter到 /opt/下，并创建软连接到/opt/jmeter
+
+需要调整参数
+jvm参数--暂时不调整
+启动slave模式，实际执行的是jmeter-server脚本，但是默认启用了ssl，这里禁用掉
+修改 jmeter.properties server.rmi.ssl.disable=true
+其他，指定监听地址和端口，可以用变量
+    RMI_HOST_DEF: '-Djava.rmi.server.hostname={{ inventory_hostname }}'
+    SERVER_PORT: 1099
+
+
+2. jmeter配置  本地  client端
+以自己电脑作为client端
+
+修改 jmeter.properties
+remote_hosts=172.20.151.181:1099,172.20.151.3:1099,172.20.151.61:1099
+server.rmi.ssl.disable=true
+
+由于使用的是vpn，所以本机也需要指定rmi端口
+查看自己vpn的ip
+修改 system.properties 添加 java.rmi.server.hostname=[vipip]
+
+验证
+本地gui方式启动，打开测试方案文件，运行 -- 远程启动所有
+可以查看到结果 , 而且实际执行的数量  是配置的   (线程数 乘 循环次数) * 远程主机数
+
+本地导出报告的方法:
+
+查看结果树，所有数据写入一个文件  指定个路径 命名为result.jtl
+执行测试
+工具 生成html报告 
+选择 jtl文件、选择 user.properties文件、选择报告路径
+然后执行生成  
+
+
+
+3. 使用漕河泾某台主机作为client，通过命令行方式启动测试
+本地启动，网络延迟较重，而且不便于快速执行测试
+在漕河泾某台作为client，通过命令行启动，并生成报告，对报告路径，启动一个http服务，便于直接查看报告内容
+
+其他 https://jingyan.baidu.com/article/1612d5008935b5e20e1eee0c.html
+
+使用主机: 
+
+172.20.148.125
+
+jmeter安装 略 /opt/jmeter/
+
+配置:
+jmeter.properties
+remote_hosts=172.20.151.181:1099,172.20.151.3:1099,172.20.151.61:1099
+server.rmi.ssl.disable=true
+
+system.properties
+java.rmi.server.hostname=172.20.148.125
+
+脚本存放路径
+
+
+/opt/loadtest1117
+
+
+http://172.20.148.125
+

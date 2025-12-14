@@ -1,0 +1,29 @@
+ubuntu focal (20) python安装 MySQL-python
+
+参考: https://www.cnblogs.com/brian-sun/p/15718762.html
+
+注: 这里是用python2做的实验
+
+pip install MySQL-python
+
+1. EnvironmentError: mysql_config not found
+
+apt install libmysqlclient-dev
+
+2. unable to execute 'x86_64-linux-gnu-gcc': No such file or directory
+
+apt install gcc
+
+3. Python.h: No such file or directory
+
+apt install python2-dev
+
+4. error: my_config.h: No such file or directory
+
+也是 libmysqlclient-dev 这个包，但是没提供 my_config.h
+
+cd /usr/include/mysql
+cp mysql.h my_config.h
+
+
+

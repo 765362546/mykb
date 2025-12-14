@@ -1,0 +1,62 @@
+---
+pull:
+  protcol: "http"
+  host: "192.168.100.100"
+  port: "10080"
+  username: "root"
+  password: "99cloud@BJ"
+
+push:
+  protcol: "http"
+  host: "192.168.100.100"
+  port: "10080"
+  username: "root"
+  password: "99cloud@BJ"
+
+buffer_path: "/root/workspace/yl/template_yl_git"
+# 在gitlab中生成api的access_token 替换““中的部分
+access_token: "6QtKzTn2N6BY5KYQrBGj"
+
+group_list:
+  - "waiweishi"
+  - "yl-template"
+  - "yl-validate"
+  - "yunbaoshi"
+  - "yl_validate"
+
+
+project_list:
+  - { "group": "yl-template", "project": "baseline" }
+  - { "group": "yl-template", "project": "connectivitycheck" }
+  - { "group": "yl-template", "project": "copyfile" }
+  - { "group": "yl-template", "project": "createres-adduser" }
+  - { "group": "yl-template", "project": "createres-createfs" }
+  - { "group": "yl-template", "project": "createres-createvm" }
+  - { "group": "yl-template", "project": "createres-powerfs" }
+  - { "group": "yl-template", "project": "deployoperate" }
+  - { "group": "yl-template", "project": "emptyTask" }
+  - { "group": "yl-template", "project": "envcompare" }
+  - { "group": "yl-template", "project": "filecompar" }
+  - { "group": "yl-template", "project": "indicatoracquisition" }
+  - { "group": "yl-template", "project": "iptables_op" }
+  - { "group": "yl-template", "project": "packagedistribution" }
+  - { "group": "yl-template", "project": "planningtabledetection" }
+  - { "group": "yl-template", "project": "popcontrol" }
+  - { "group": "yl-template", "project": "securityprevention" }
+  - { "group": "yl-template", "project": "standardtask" }
+  - { "group": "yl-template", "project": "vm-resize" }
+  - { "group": "yl-template", "project": "vm-start" }
+  - { "group": "yl-template", "project": "vmstatus" }
+  - { "group": "yl-template", "project": "vmstop" }
+  - { "group": "yl-template", "project": "ylaction" }
+  - { "group": "yl-template", "project": "datacompare" }
+  - { "group": "yl-template", "project": "workflow-sanity-test" }
+#  - { "group": "yl-template", "project": "moray_stop" }
+#  - { "group": "yl-template", "project": "moray_start" }
+#  - { "group": "yl-template", "project": "common_template" }
+#  - { "group": "yl-template", "project": "db_dump_all_db" }
+#  - { "group": "yl-template", "project": "db_dump_all_tables" }
+#  - { "group": "yl-template", "project": "db_dump_part_table" }
+#
+pull_url: "{{ pull.protcol }}://{{ pull.username | urlencode() }}:{{ pull.password | urlencode() }}@{{ pull.host }}:{{ pull.port }}"
+push_url: "{{ push.protcol }}://{{ push.username | urlencode() }}:{{ push.password | urlencode() }}@{{ push.host }}:{{ push.port }}"

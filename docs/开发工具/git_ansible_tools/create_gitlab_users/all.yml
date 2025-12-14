@@ -1,0 +1,20 @@
+---
+- name: 
+- name: add user one by one
+  gather_facts: false
+  hosts: localhost
+  tasks:
+    - name: add gitlab user
+      uri:
+        url: "{{ git.protcol }}://{{ git.host }}:{{ git.port }}/api/v4/users"
+        method: POST
+        body_format: form-urlencoded
+        body:
+        - [ private_token, "{{ access_token }}" ]
+        - [ username, "{{ item.name }}" ]
+        - [ name, "{{ item.name }}"]
+        - [ email, "{{ item.email }}"]
+        - [ password, "{{ item.pass }}"]
+      ignore_errors: true
+      with_list: "{{ user_list }}"
+      connection: local

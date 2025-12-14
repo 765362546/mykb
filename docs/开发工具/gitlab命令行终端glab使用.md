@@ -1,0 +1,42 @@
+# gitlab命令行终端glab使用\n\nhttps://github.com/profclems/glab
+
+https://glab.readthedocs.io/en/latest/issue/list.html
+
+
+认证
+
+glab auth login 根据提示即可，注意，提示输入的主机名，不要带端口
+
+
+常用 
+
+查看issue
+
+glab issue list
+
+
+```
+$ glab issue list --all
+$ glab issue ls --all
+$ glab issue list --mine
+$ glab issue list --milestone release-2.0.0 --opened
+
+-A, --all                    Get all issues
+-a, --assignee string        Filter issue by assignee <username>
+    --author string          Filter issue by author <username>
+-c, --closed                 Get only closed issues
+-C, --confidential           Filter by confidential issues
+    --in string              search in {title|description} (default "title,description")
+-l, --label strings          Filter issue by label <name>
+-m, --milestone string       Filter issue by milestone <id>
+    --not-assignee strings   Filter issue by not being assigneed to <username>
+    --not-author strings     Filter by not being by author(s) <username>
+    --not-label strings      Filter issue by lack of label <name>
+-p, --page int               Page number (default 1)
+-P, --per-page int           Number of items to list per page. (default 30) (default 30)
+    --search string          Search <string> in the fields defined by --in
+
+    --help              Show help for command
+-R, --repo OWNER/REPO   Select another repository using the OWNER/REPO or `GROUP/NAMESPACE/REPO` format or full URL or git URL
+
+```

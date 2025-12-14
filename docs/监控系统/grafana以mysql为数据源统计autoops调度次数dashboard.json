@@ -1,0 +1,342 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 0,
+  "id": 7,
+  "links": [],
+  "panels": [
+    {
+      "aliasColors": {
+        "执行中": "light-blue",
+        "执行失败": "red",
+        "执行成功": "green"
+      },
+      "bars": true,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "MySQL",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": null,
+            "filterable": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 9,
+        "w": 11,
+        "x": 0,
+        "y": 0
+      },
+      "hiddenSeries": false,
+      "id": 5,
+      "interval": "30d",
+      "legend": {
+        "alignAsTable": true,
+        "avg": false,
+        "current": false,
+        "hideZero": false,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sideWidth": null,
+        "total": true,
+        "values": true
+      },
+      "lines": false,
+      "linewidth": 1,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "7.2.0",
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "alias": "执行中",
+          "yaxis": 1
+        },
+        {
+          "alias": "执行失败",
+          "yaxis": 1
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "select \r\ntmp1.time_sec,\r\ncase tmp1.status\r\nwhen 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,\r\nifnull(tmp2.value,0) as value\r\nfrom\r\n(select tb1.status,tb2.time_sec from (\r\nselect DISTINCT status from yl_executive_record) tb1,(\r\nselect DISTINCT UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS \"time_sec\" from yl_executive_record) tb2) tmp1 \r\nleft join\r\n(SELECT\r\nUNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS \"time_sec\",\r\nstatus,\r\ncount(*) as value\r\nfrom yl_executive_record\r\nwhere delete_flag=0 and category=2\r\nGROUP BY DATE_FORMAT(cst_create,'%Y-%m'),status\r\n) tmp2 \r\non tmp1.status=tmp2.status and tmp1.time_sec=tmp2.time_sec\r\norder by 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "thresholds": [],
+      "timeFrom": null,
+      "timeRegions": [],
+      "timeShift": null,
+      "title": "调度次数/旧版",
+      "tooltip": {
+        "shared": true,
+        "sort": 0,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "buckets": null,
+        "mode": "time",
+        "name": null,
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "none",
+          "label": "",
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": true
+        },
+        {
+          "format": "none",
+          "label": null,
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false,
+        "alignLevel": 1
+      }
+    },
+    {
+      "aliasColors": {
+        "执行中": "light-blue",
+        "执行失败": "red",
+        "执行成功": "green"
+      },
+      "bars": true,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "MySQL",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": null,
+            "filterable": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 9,
+        "w": 11,
+        "x": 11,
+        "y": 0
+      },
+      "hiddenSeries": false,
+      "id": 4,
+      "interval": "30d",
+      "legend": {
+        "alignAsTable": true,
+        "avg": false,
+        "current": false,
+        "hideZero": false,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sideWidth": null,
+        "total": true,
+        "values": true
+      },
+      "lines": false,
+      "linewidth": 1,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "7.2.0",
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "alias": "执行中",
+          "yaxis": 1
+        },
+        {
+          "alias": "执行失败",
+          "yaxis": 1
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT\n\ttmp1.time_sec,\nCASE\n\t\ttmp1.workflow_status \n\t\tWHEN 0 THEN\n\t\t'执行中' \n\t\tWHEN 1 THEN\n\t\t'执行成功' \n\t\tWHEN 2 THEN\n\t\t'执行失败' \n\tEND AS metric,\n\tifnull( tmp2.VALUE, 0 ) AS \nVALUE\n\t\nFROM\n\t(\n\tSELECT DISTINCT\n\t\ttb1.workflow_status,\n\t\ttb2.time_sec \n\tFROM\n\t\t( SELECT DISTINCT workflow_status FROM schedule_plan_execute_record_model ) tb1,(\n\t\tSELECT\n\t\t\tUNIX_TIMESTAMP(\n\t\t\tFROM_UNIXTIME( start_time / 1000, '%Y-%m-01' )) AS time_sec \n\t\tFROM\n\t\t\tschedule_plan_execute_record_model \n\t\t) tb2 \n\t) tmp1\n\tLEFT JOIN (\n\tSELECT\n\t\tUNIX_TIMESTAMP(\n\t\tFROM_UNIXTIME( start_time / 1000, '%Y-%m-01' )) AS time_sec,\n\t\tworkflow_status,\n\t\tcount(*) AS \"value\" \n\tFROM\n\t\tschedule_plan_execute_record_model \n\tGROUP BY\n\t\tFROM_UNIXTIME( start_time / 1000, '%Y-%m' ),\n\t\tworkflow_status \n\t) tmp2 ON tmp1.time_sec = tmp2.time_sec \n\tAND tmp1.workflow_status = tmp2.workflow_status\norder by 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "LOG_NR_"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "act_evt_log",
+          "timeColumn": "TIME_STAMP_",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "thresholds": [],
+      "timeFrom": null,
+      "timeRegions": [],
+      "timeShift": null,
+      "title": "调度次数/新版",
+      "tooltip": {
+        "shared": true,
+        "sort": 0,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "buckets": null,
+        "mode": "time",
+        "name": null,
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "none",
+          "label": "",
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": true
+        },
+        {
+          "format": "none",
+          "label": null,
+          "logBase": 1,
+          "max": null,
+          "min": null,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false,
+        "alignLevel": 1
+      }
+    }
+  ],
+  "refresh": false,
+  "schemaVersion": 26,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-1y",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "容灾系统统计",
+  "uid": "xVMsVlEMz",
+  "version": 13
+}

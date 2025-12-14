@@ -1,0 +1,89 @@
+es常用操作
+
+
+修改副本数量
+所有索引
+curl   -XPUT http://172.20.150.109:9200/_all/_settings/   -H 'content-Type:application/json'  -d '{"index":{"number_of_replicas":0}}' 
+某个索引
+curl   -XPUT http://172.20.150.109:9200/[index_name]/_settings/  -H 'content-Type:application/json'  -d '{"index":{"number_of_replicas":0}}' 
+
+
+
+查看
+
+curl -XGET 'http://172.20.149.145:9200/platform_log/_settings/' 
+
+
+去除只读
+curl   -XPUT http://172.20.150.109:9200/[index_name]/_settings/  -H 'content-Type:application/json' -d '{"index.blocks.read_only_allow_delete": null}'
+
+
+platform_log调整副本数量
+curl -XPUT 'http://172.20.149.145:9200/platform_log/_settings/' -H 'content-Type:application/json' -d '{"index":{"number_of_replicas":1}}'
+
+
+配置密码 参考 https://www.elastic.co/cn/blog/getting-started-with-elasticsearch-security
+
+1. 生成证书
+bin/elasticsearch-certutil cert -out config/elastic-certificates.p12 -pass ""
+
+2. 配置elasticsearch.yml
+xpack.security.enabled: true
+xpack.security.transport.ssl.enabled: true
+xpack.security.transport.ssl.verification_mode: certificate
+xpack.security.transport.ssl.keystore.path: elastic-certificates.p12
+xpack.security.transport.ssl.truststore.path: elastic-certificates.p12
+
+3. 启动es 主节点
+4. 设置密码
+bin/elasticsearch-setup-passwords auto
+5. 如果是集群，其他节点从主节点拷贝证书并配置xpack 同主节点
+
+
+---
+https://hukanglu.blog.csdn.net/article/details/123448532?spm=1001.2101.3001.6661.1&utm_medium=distribute.pc_relevant_t0.none-task-blog-2%7Edefault%7ECTRLIST%7EPayColumn-1-123448532-blog-120196569.pc_relevant_aa&depth_1-utm_source=distribute.pc_relevant_t0.none-task-blog-2%7Edefault%7ECTRLIST%7EPayColumn-1-123448532-blog-120196569.pc_relevant_aa&utm_relevant_index=1
+
+查询
+curl -u elastic http://127.0.0.1:9200
+
+curl -u elastic:xxxx http://127.0.0.1:9200  #不推荐，暴露密码
+
+
+修改密码(知道原密码)
+
+curl -H "Content-Type:application/json" -XPOST -u elastic 'http://127.0.0.1:9200/_xpack/security/user/elastic/_password' -d '{ "password" : "admindev123$%^" }'
+
+忘记密码，如何重置
+节点一，es用户，创建临时超管用户
+
+bin/elasticsearch-users list
+
+bin/elasticsearch-users useradd  USERNAME -r superuser   #根据提示输入密码
+
+用这个用户去修改其他用户密码
+
+curl -H "Content-Type:application/json" -XPOST -u USERNAME 'http://127.0.0.1:9200/_xpack/security/user/elastic/_password' -d '{ "password" : "admindev123$%^" }'
+
+删除临时用户
+in/elasticsearch-users userdel USERNAME
+
+
+使用es sql工具 
+./elasticsearch-sql-cli http://elastic@localhost:9200/
+
+
+---
+es sql语句
+https://www.elastic.co/guide/en/elasticsearch/reference/current/sql-rest-format.html
+
+POST /_sql?format=txt
+{
+    "query": "select * from instances limit 1"
+}
+
+将sql转换为实际语句
+
+POST /_sql/translate
+{
+    "query": "select * from instances limit 1"
+}

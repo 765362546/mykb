@@ -1,0 +1,129 @@
+# 导出数据的数据库
+database:
+  host: '192.168.129.28'
+  port: 3306
+  username: 'root'
+  password: 'Accp1234'
+  path: '/root/backup'
+
+# 存放dump文件的远程主机
+user:
+  host: '192.168.129.28'
+  username: 'root'
+  password: '5aiup_1314'
+  path: '/root/backup/dozen/dump'
+
+# 本地存放mysqldump语句的文件路径
+output: './output'
+# 变更参数的数据库
+switch_database: 'workflow-definition-server'
+switch_table: 'yl_task_parameter'
+
+# 需要导出的工作流
+workflow:
+  # - 31vZ93i6997U51NPH0fvnO
+  # - 298iZvULl9RWWIio-Iz-YB
+  # - WF-manual
+  # - WF-10mins
+  # - WF-cmd安全防控
+  - mtq应用启动工作流
+  - mtq应用停止工作流
+  # - TSP中心切换工作流
+  # - 数据库探测工作流:100903
+
+# 导出表之间的结构关联 最好别修改
+# 表项说明
+# database: 数据所在的数据库
+# table: 数据所在表
+# search: 保存变量用于后续的查询
+#     table: 保存变量对应的表
+#     col: 保存的变量
+
+search_rule:
+  # NAME --> yl_workflow --> ID --> FK_WORKFLOW_ID --> yl_workflow_node
+  - database: 'workflow-definition-server'
+    table: 'yl_workflow'
+    col: 'NAME'
+    search: 
+      - table: 'yl_workflow_node'
+        col: 'ID'
+      - table: 'yl_system_cti'
+        col: 'CTI_ID'
+  # - database: 'workflow-definition-server'
+  #   table: 'yl_workflow'
+  #   col: 'ID'
+  #   search: 
+  #     - table: 'yl_workflow_node'
+  #       col: 'ID'
+  #     - table: 'yl_system_cti'
+  #       col: 'CTI_ID'
+  # FK_WORKFLOW_ID --> yl_workflow_node --> ID --> FK_WORKFLOW_NODE_ID --> yl_workflow_middle_param
+  # FK_WORKFLOW_ID --> yl_workflow_node --> FK_TASK_VERSION_ID --> ID --> yl_task_version
+  - database: 'workflow-definition-server'
+    table: 'yl_workflow_node'
+    col: 'FK_WORKFLOW_ID'
+    search: 
+      - table: 'yl_workflow_middle_param'
+        col: 'ID'
+      - table: 'yl_task_version'
+        col: 'FK_TASK_VERSION_ID'
+  # FK_WORKFLOW_NODE_ID --> yl_workflow_middle_param
+  - database: 'workflow-definition-server'
+    table: 'yl_workflow_middle_param'
+    col: 'FK_WORKFLOW_NODE_ID'
+    search: []
+  # ID --> yl_task_version --> ID --> FK_TASK_VERSION_ID --> yl_task_parameter
+  # ID --> yl_task_version --> FK_TASK_ID --> ID --> yl_task
+  - database: 'workflow-definition-server'
+    table: 'yl_task_version'
+    col: 'ID'
+    search: 
+      - table: 'yl_task_parameter'
+        col: 'ID'
+      - table: 'yl_task'
+        col: 'FK_TASK_ID'
+  # FK_TASK_VERSION_ID --> yl_task_parameter
+  - database: 'workflow-definition-server'
+    table: 'yl_task_parameter'
+    col: 'FK_TASK_VERSION_ID'
+    search: []
+  # ID --> yl_task --> FK_TASK_TEMPLATE_ID --> ID --> yl_task_template
+  - database: 'workflow-definition-server'
+    table: 'yl_task' 
+    col: 'ID'
+    search: 
+      - table: 'yl_task_template'
+        col: 'FK_TASK_TEMPLATE_ID'
+      - table: 'yl_system_cti'
+        col: 'CTI_ID'
+  # ID --> yl_task_template --> ID --> FK_TASK_TEMPLATE_ID --> yl_task_template_version
+  - database: 'workflow-definition-server'
+    table: 'yl_task_template'
+    col: 'ID'
+    search: 
+      - table: 'yl_task_template_version'
+        col: 'ID'
+      - table: 'yl_system_cti'
+        col: 'CTI_ID'
+  - database: 'workflow-definition-server'
+    table: 'yl_task_template_version'
+    col: 'FK_TASK_TEMPLATE_ID'
+    search: []
+  - database: 'system-server'
+    table: 'yl_system_cti'
+    col: 'ID'
+    search:
+      - table: 'yl_system_cti'
+        col: 'PARENT_ID'
+  - database: 'system-server'
+    table: 'yl_system_cti'
+    col: 'ID'
+    search:
+      - table: 'yl_system_cti'
+        col: 'PARENT_ID'
+  - database: 'system-server'
+    table: 'yl_system_cti'
+    col: 'ID'
+    search:
+      - table: 'yl_system_cti'
+        col: 'PARENT_ID'

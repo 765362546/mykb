@@ -1,0 +1,272 @@
+旧版工作流 调度次数
+
+SELECT
+  now() as time_sec,
+  FROM_UNIXTIME(UNIX_TIMESTAMP(CST_CREATE) DIV 2592000 * 2592000,'%Y年%m月' ) AS metric,
+  count(id) AS value
+FROM yl_executive_record
+GROUP BY 2
+ORDER BY 2
+
+
+新版 --- 未完成
+SELECT
+  now() as time_sec,
+  start_time AS metric,
+  count(workflow_instance_id) AS value
+FROM schedule_plan_execute_record_model
+GROUP BY 2
+ORDER BY 2
+
+
+
+select 
+ DATE_FORMAT(CST_CREATE,'%Y%m') as months,
+ `status`,
+ count(id) as value
+from yl_executive_record
+group by months,status
+
+
+select 
+ DATE_FORMAT(CST_CREATE,'%Y%m') as months,
+ count(id) as value
+from yl_executive_record
+group by months
+
+
+create_time时间格式
+        SELECT DATE_FORMAT(create_time,'%Y%u') weeks,COUNT(id) COUNT FROM role GROUP BY weeks;
+        SELECT DATE_FORMAT(create_time,'%Y%m%d') days,COUNT(id) COUNT FROM role GROUP BY days; 
+        SELECT DATE_FORMAT(create_time,'%Y%m') months,COUNT(id) COUNT FROM role GROUP BY months 
+        
+ 
+create_time时间戳格式
+        SELECT FROM_UNIXTIME(create_time,'%Y%u') weeks,COUNT(id) COUNT FROM role GROUP BY weeks;
+        SELECT FROM_UNIXTIME(create_time,'%Y%m%d') days,COUNT(id) COUNT FROM role GROUP BY days; 
+        SELECT FROM_UNIXTIME(create_time,'%Y%m') months,COUNT(id) COUNT FROM role GROUP BY months
+		
+		
+SELECT
+  UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec",
+  CONCAT(status) as metric,
+  count(*) AS "value"
+FROM yl_executive_record
+GROUP BY 1,2
+ORDER BY 1
+
+----------------
+时间格式化了，同一个月的，显示为每月的01日
+
+SELECT
+  UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec",
+	CASE status when 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,
+  IFNULL(count(*),0) AS "value"
+FROM yl_executive_record
+GROUP BY 1,2
+ORDER BY 1
+--------------------加上时间范围筛选  
+SELECT
+  UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec",
+	CASE status when 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,
+  IFNULL(count(*),0) AS "value"
+FROM yl_executive_record
+where $__timeFilter(cst_create)
+GROUP BY 1,2
+ORDER BY 1
+
+------------按天，可以通过query option做限制
+SELECT
+  UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-%d')) AS "time_sec",
+	CASE status when 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,
+  IFNULL(count(*),0) AS "value"
+FROM yl_executive_record
+where $__timeFilter(cst_create)
+GROUP BY 1,2
+ORDER BY 1
+
+-----------按月，group by 明确下  注意，select @@sql_mode 中，不能包含ONLY_FULL_GROUP_BY
+SELECT
+  UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec",
+	CASE status when 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,
+  IFNULL(count(*),0) AS "value"
+FROM yl_executive_record
+where $__timeFilter(cst_create)
+GROUP BY DATE_FORMAT(cst_create,'%Y-%m'),status
+ORDER BY 1
+
+--------------------------------------
+select UNIX_TIMESTAMP(FROM_UNIXTIME(start_time/1000,'%Y-%m-01')) as time_sec ,
+ concat(workflow_status) as metric,
+ IFNULL(count(*),0) AS "value"
+from schedule_plan_execute_record_model
+ group by FROM_UNIXTIME(start_time/1000,'%Y-%m'),workflow_status
+ order by 1;
+ 
+ 
+ -----------------
+ select UNIX_TIMESTAMP(FROM_UNIXTIME(start_time/1000,'%Y-%m-01')) as time_sec ,
+ case workflow_status when 0 then '执行中' when 1 then '执行成功' when 2 then '执行失败' end as metric,
+ IFNULL(count(*),0) AS "value"
+from schedule_plan_execute_record_model
+ group by FROM_UNIXTIME(start_time/1000,'%Y-%m'),workflow_status
+ order by 1;
+ 
+ 
+ 问题  group by 时， 某时间点 status=2 没有值，grafana显示会有问题，会重复显示其他有值的时间点的数据  需要用left join 处理下
+ 
+ 
+ 
+ 
+ select tmp1.time_sec,case tmp1.workflow_status when 0 then '执行中' when 1 then '执行成功' when 2 then '执行失败' end as metric,ifnull(tmp2.value,0) as value from (select distinct tb1.workflow_status,tb2.time_sec from (select distinct workflow_status from schedule_plan_execute_record_model ) tb1,(select UNIX_TIMESTAMP(FROM_UNIXTIME(start_time/1000,'%Y-%m-01')) as time_sec from schedule_plan_execute_record_model) tb2) tmp1
+left join
+(select UNIX_TIMESTAMP(FROM_UNIXTIME(start_time/1000,'%Y-%m-01')) as time_sec ,
+ workflow_status,
+ count(*) AS "value"
+from schedule_plan_execute_record_model
+GROUP BY FROM_UNIXTIME( start_time / 1000, '%Y-%m' ), workflow_status ) tmp2 
+ON tmp1.time_sec=tmp2.time_sec and tmp1.workflow_status=tmp2.workflow_status
+order by 1,2;
+
+select 
+tmp1.time_sec,
+case tmp1.status
+when 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,
+ifnull(tmp2.value,0) as value
+from
+(select tb1.status,tb2.time_sec from (
+select DISTINCT status from yl_executive_record) tb1,(
+select DISTINCT UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec" from yl_executive_record) tb2) tmp1 
+left join
+(SELECT
+UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec",
+status,
+count(*) as value
+from yl_executive_record
+GROUP BY DATE_FORMAT(cst_create,'%Y-%m'),status) tmp2 
+on tmp1.status=tmp2.status and tmp1.time_sec=tmp2.time_sec
+order by 1,2;
+
+
+
+
+
+
+
+
+----------------------------------------
+整理 旧版调度计划---业务类执行中心（不包含资源类）
+select 
+tmp1.time_sec,
+case tmp1.status
+when 0 then '未执行' when 1 then '执行中' when 2 then '执行成功' when 3 then '执行失败' end as metric,
+ifnull(tmp2.value,0) as value
+from
+(select tb1.status,tb2.time_sec from (
+select DISTINCT status from yl_executive_record) tb1,(
+select DISTINCT UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec" from yl_executive_record) tb2) tmp1 
+left join
+(SELECT
+UNIX_TIMESTAMP(DATE_FORMAT(cst_create,'%Y-%m-01')) AS "time_sec",
+status,
+count(*) as value
+from yl_executive_record
+where delete_flag=0 and category=2
+GROUP BY DATE_FORMAT(cst_create,'%Y-%m'),status
+) tmp2 
+on tmp1.status=tmp2.status and tmp1.time_sec=tmp2.time_sec
+order by 1,2
+
+# delete_flag=0 未删除  category=2 平台类
+# 界面上查询的，有筛选cti权限，有可能不一致
+
+
+新版--平台类执行中心
+
+SELECT
+	tmp1.time_sec,
+CASE
+		tmp1.workflow_status 
+		WHEN 0 THEN
+		'执行中' 
+		WHEN 1 THEN
+		'执行成功' 
+		WHEN 2 THEN
+		'执行失败' 
+	END AS metric,
+	ifnull( tmp2.VALUE, 0 ) AS 
+VALUE
+	
+FROM
+	(
+	SELECT DISTINCT
+		tb1.workflow_status,
+		tb2.time_sec 
+	FROM
+		( SELECT DISTINCT workflow_status FROM schedule_plan_execute_record_model ) tb1,(
+		SELECT
+			UNIX_TIMESTAMP(
+			FROM_UNIXTIME( start_time / 1000, '%Y-%m-01' )) AS time_sec 
+		FROM
+			schedule_plan_execute_record_model 
+		) tb2 
+	) tmp1
+	LEFT JOIN (
+	SELECT
+		UNIX_TIMESTAMP(
+		FROM_UNIXTIME( start_time / 1000, '%Y-%m-01' )) AS time_sec,
+		workflow_status,
+		count(*) AS "value" 
+	FROM
+		schedule_plan_execute_record_model 
+	GROUP BY
+		FROM_UNIXTIME( start_time / 1000, '%Y-%m' ),
+		workflow_status 
+	) tmp2 ON tmp1.time_sec = tmp2.time_sec 
+	AND tmp1.workflow_status = tmp2.workflow_status
+order by 1,2
+
+
+
+
+
+SELECT
+	FROM_UNIXTIME( tmp1.time_sec, '%Y-%m' ),
+	max( CASE tmp1.STATUS WHEN 0 THEN ifnull( tmp2.VALUE, 0 ) ELSE 0 END ) AS '未执行',
+	max( CASE tmp1.STATUS WHEN 1 THEN ifnull( tmp2.VALUE, 0 ) ELSE 0 END ) AS '执行中',
+	max( CASE tmp1.STATUS WHEN 2 THEN ifnull( tmp2.VALUE, 0 ) ELSE 0 END ) AS '执行成功',
+	max( CASE tmp1.STATUS WHEN 3 THEN ifnull( tmp2.VALUE, 0 ) ELSE 0 END ) AS '执行失败' 
+FROM
+	(
+	SELECT
+		tb1.STATUS,
+		tb2.time_sec 
+	FROM
+		( SELECT DISTINCT STATUS FROM yl_executive_record ) tb1,(
+		SELECT DISTINCT
+			UNIX_TIMESTAMP(
+			DATE_FORMAT( cst_create, '%Y-%m-01' )) AS "time_sec" 
+		FROM
+			yl_executive_record 
+		) tb2 
+	) tmp1
+	LEFT JOIN (
+	SELECT
+		UNIX_TIMESTAMP(
+		DATE_FORMAT( cst_create, '%Y-%m-01' )) AS "time_sec",
+		STATUS,
+		count(*) AS 
+	VALUE
+		
+	FROM
+		yl_executive_record 
+	GROUP BY
+		DATE_FORMAT( cst_create, '%Y-%m' ),
+	STATUS 
+	) tmp2 ON tmp1.STATUS = tmp2.STATUS 
+	AND tmp1.time_sec = tmp2.time_sec 
+GROUP BY
+	1 
+ORDER BY
+	1,
+	2

@@ -1,0 +1,15 @@
+windowstermial  快速启动--- win+r 输入wt
+默认就是powershell
+查看默认配置文件路径
+
+echo $profile
+
+编辑 code $profile
+
+function ll {
+    Get-ChildItem
+}
+
+这样就添加了一个函数--相当于给Get-Childterm创建了永久别名
+
+Get-Alias

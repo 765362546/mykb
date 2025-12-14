@@ -1,0 +1,113 @@
+https://start.aliyun.com/handson/qDlgqpBT/arthas-basics-cn
+https://arthas.aliyun.com/doc/arthas-tutorials.html?spm=5176.12026607.tutorial.1.9c7732e2A6SCFy&language=cn&id=arthas-advanced
+
+
+https://arthas.aliyun.com/doc/?spm=5176.12026607.tutorial.3.9c7732e2A6SCFy
+
+https://github.com/alibaba/arthas?spm=5176.12026607.tutorial.2.9c7732e2A6SCFy
+
+
+
+wget https://arthas.aliyun.com/arthas-boot.jar
+
+java -jar arthas-boot.jar
+
+dashboard
+q
+
+打印线程栈
+thread 1
+
+过滤main class
+thread 1 | grep 'main('
+
+查看加载的类
+
+sc -d *MathGame
+
+反编译
+jad demo.MathGame
+
+通过watch命令可以查看函数的参数/返回值/异常信息
+
+watch demo.MathGame primeFactors returnObj
+
+
+用 exit 或者 quit 命令可以退出Arthas
+
+---
+进阶
+
+sysprop 可以打印所有的System Properties信息。
+也可以指定单个key： sysprop java.version
+
+也可以通过grep来过滤： sysprop | grep user
+
+sysenv 命令可以获取到环境变量。和sysprop命令类似。
+
+jvm 命令会打印出JVM的各种详细信息
+
+dashboard 命令可以查看当前系统的实时数据面板。
+
+快捷键可以用 keymap 命令查看
+
+history
+
+sc
+sc 命令可以查找到所有JVM已经加载到的类。
+
+如果搜索的是接口，还会搜索所有的实现类。比如查看所有的Filter实现类：
+
+sc javax.servlet.Filter
+
+通过-d参数，可以打印出类加载的具体信息，很方便查找类加载问题。
+
+sc -d javax.servlet.Filter
+
+sc支持通配，比如搜索所有的StringUtils：
+
+sc *StringUtils
+
+sm
+sm命令则是查找类的具体函数。比如：
+
+sm java.math.RoundingMode
+
+通过-d参数可以打印函数的具体属性：
+
+sm -d java.math.RoundingMode
+
+也可以查找特定的函数，比如查找构造函数：
+
+sm java.math.RoundingMode <init>
+
+在Arthas里，有一个单独的ognl命令，可以动态执行代码。
+
+调用static函数
+ognl '@java.lang.System@out.println("hello ognl")'
+
+可以检查Terminal 1（不是arthas的Terminal 2）里的进程输出，可以发现打印出了hello ognl。
+
+
+案例：查找Top N线程
+查看所有线程信息
+thread
+
+查看具体线程的栈
+查看线程ID 16的栈：
+
+thread 16
+
+查看CPU使用率top n线程的栈
+thread -n 3
+
+查看5秒内的CPU使用率top n线程栈
+
+thread -n 3 -i 5000
+
+查找线程是否有阻塞
+thread -b
+
+http://xxx:8563
+
+默认情况下， arthas server侦听的是 127.0.0.1 这个IP，如果希望远程可以访问，可以使用--target-ip的参数。

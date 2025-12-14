@@ -1,0 +1,41 @@
+mysql性能问题排查
+
+查看top，看看mysql相关的 负载 cpu使用率 内存 等等
+
+
+
+
+通过mysql命令，查询mysql本身的一些信息
+1. status
+
+2. 先查询下 有没有等待的锁信息 
+SELECT * FROM information_schema.INNODB_LOCKS il;
+
+SELECT * FROM information_schema.INNODB_LOCK_WAITS ilw;
+SELECT * FROM information_schema.INNODB_TRX it;
+
+3. 看下现在innodb引擎的状态 
+show engine innodb status \G
+查看死锁部分:
+LATEST DETECTED DEADLOCK
+
+4. 看下慢的sql主要是哪些
+
+SELECT * FROM information_schema.PROCESSLIST p WHERE info IS NOT null ORDER BY time DESC limit 50
+
+
+https://galeracluster.com/library/kb/detecting-slow-node.html
+https://dbaplus.cn/news-11-2772-1.html
+
+
+------------
+适用于row格式的binlog
+
+./mysqlbinlog -vv --base64-output=decode-rows mysql-binlog.000092 > mysql-binlog.000092.sql
+cat mysql-binlog.000092.sql |awk '/###/{if($0~/UPDATE|INSERT|SELECT|DELETE/)count[$2""$NF]++}END{for(i in count)print i,"\t",count[i]}'
+
+
+
+
+----------------
+pt-stalk --no-stalk --run-time 60 --iterations 1 --dest ./aaa

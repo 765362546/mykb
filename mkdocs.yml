@@ -1,0 +1,92 @@
+site_name: 个人知识库
+site_description: 技术学习笔记和知识库
+site_author: malei
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - navigation.tracking
+    - toc.integrate
+  palette:
+    primary: indigo
+    accent: indigo
+  navigation:
+    location: sidebar
+    collapse: 1
+
+markdown_extensions:
+  - admonition
+  - codehilite
+  - toc:
+      permalink: true
+      baselevel: 1
+      title: 目录
+      toc_depth: 3
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji
+  - pymdownx.caret
+  - pymdownx.mark
+  - pymdownx.tilde
+
+nav:
+  - 首页: index.md
+  - 容器技术:
+    - Docker网段配置: 容器技术/docker网段配置.md
+    - Docker图形化工具Portainer: 容器技术/docker图形化工具Portainer.md
+    - Docker使用nginx-proxy实现负载均衡: 容器技术/docker使用nginx-proxy实现负载均衡-动态发现.md
+    - Docker脚本搜索镜像tag: 容器技术/docker脚本搜索镜像tag.md
+    - Nexus3做yum源和docker仓库: 容器技术/nexus3做yum源和docker仓库.md
+    - Docker Middle: 容器技术/docker_middle/README.md
+    - Docker Minio: 容器技术/docker_minio/readme.md
+  - 监控系统:
+    - Prometheus学习笔记: 监控系统/prometheus学习笔记.md
+    - Grafana学习笔记: 监控系统/grafana学习笔记.md
+  - 脚本开发:
+    - Bash shell脚本加密: 脚本开发/bash shell脚本加密.md
+    - Shell脚本检查shellcheck: 脚本开发/shell脚本检查shellcheck.md
+    - iptables添加黑名单脚本: 脚本开发/iptables添加黑名单脚本/readme.md
+  - 操作系统:
+    - CentOS7默认网卡名称: 操作系统/centos7默认网卡名称.md
+    - CentOS常用环境初始化: 操作系统/centos常用环境初始化.md
+    - Linux杀进程组kill: 操作系统/linux-杀进程组kill.md
+    - Linux登录与不登录变量加载顺序: 操作系统/linux登录与不登录变量加载顺序.md
+    - Linux通过systemctl修改程序资源限额: 操作系统/linux通过systemctl修改程序资源限额.md
+    - Overcommit测试: 操作系统/overcommit测试.md
+    - RedHat官方文档: 操作系统/redhat官方文档.md
+    - WSL安装fedora centos等: 操作系统/wsl安装fedora centos等.md
+  - 数据库:
+    - MySQL查看表空间大小: 数据库/mysql查看表空间大小.md
+  - 中间件:
+    - 2万_让你全面认识 Nginx: 中间件/2万_让你全面认识 Nginx.md
+    - Nginx 仿yl编译 增加 vts模块: 中间件/nginx 仿yl编译 增加 vts模块.md
+    - Nginx重定向丢失端口问题: 中间件/nginx重定向丢失端口问题.md
+    - RabbitMQ增加延时队列插件: 中间件/rabbitmq增加延时队列插件.md
+    - RabbitMQ巡检: 中间件/rabbitmq巡检.md
+  - 云原生:
+    - OpenStack配置vip和浮动ip: 云原生/openstack配置vip和浮动ip.md
+  - 开发工具:
+    - Gitlab仓库同步操作手册: 开发工具/gitlab仓库同步操作手册.md
+    - Gitlab命令行终端glab使用: 开发工具/gitlab命令行终端glab使用.md
+    - Git中文乱码解决: 开发工具/git中文乱码解决.md
+    - Git中文手册地址: 开发工具/git中文手册地址.md
+    - Git使用vim作为默认编辑器: 开发工具/git使用vim作为默认编辑器.md
+    - Git增加命令补全和PS1: 开发工具/git增加命令补全和PS1.md
+    - Git常用配置汇总: 开发工具/git常用配置汇总.md
+    - Git拆分大仓库: 开发工具/git拆分大仓库.md
+    - Git提示信息改为中文: 开发工具/git提示信息改为中文.md
+    - Git给不同项目配置不同私钥: 开发工具/git给不同项目配置不同私钥.md
+    - Gradle学习: 开发工具/gradle学习.md
+    - Maven学习: 开发工具/maven 学习.md
+    - Vim配置插件: 开发工具/vim配置插件.md
+    - Git Ansible工具检查README: 开发工具/git_ansible_tools/inspection/README.md
+  - 自动化工具:
+    - Ansible-自动化测试工具molecule学习: 自动化工具/ansible-自动化测试工具molecule学习.md
+    - Ansible调试技巧: 自动化工具/ansible调试技巧.md
+    - Ansible连接docker报错处理: 自动化工具/ansible连接docker报错处理.md

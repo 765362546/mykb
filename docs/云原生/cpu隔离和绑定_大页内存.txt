@@ -1,0 +1,168 @@
+
+http://docs.sh.99cloud.net/ict-iaas/ict-doc/operator/neutron/openvswitch_kernel_network_performance_tuning.html?highlight=pin#id4
+
+lscpu
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Byte Order:          Little Endian
+CPU(s):              32      #系统中总的cpu核心数量，包含物理核心与超线程模拟的逻辑核心
+On-line CPU(s) list: 0-31    #当前活动的cpu核心编号----有些系统为了节能，部分核心可以离线
+Thread(s) per core:  2       #表示开启了超线程，每个物理核，2个线程； cpus那显示32个，有16个是物理核心（0-15），16个是线程核（16-32），其中 0 16落在同一个物理核上，1/17 2/18 ... 15/31 同理
+Core(s) per socket:  8       #每个插槽的物理核心数量
+Socket(s):           2       #cpu插槽数量，这里表示插了两颗物理cpu，对应Core(s) per socket=8，每个物理cpu包含8个物理核心，即16个物理核心，对应编号0-15； 超线程2倍，16-32是超线程逻辑核心
+NUMA node(s):        2       #表示非统一内存访问（NUMA）节点的数量。NUMA 是一种内存架构，在多插槽系统中，每个插槽及其关联的内存构成一个 NUMA 节点。CPU 访问本地 NUMA 节点内的内存速度比访问其他 NUMA 节点的内存速度快
+Vendor ID:           GenuineIntel
+BIOS Vendor ID:      Intel
+CPU family:          6
+Model:               85
+Model name:          Intel(R) Xeon(R) Silver 4110 CPU @ 2.10GHz
+BIOS Model name:     Intel(R) Xeon(R) Silver 4110 CPU @ 2.10GHz
+Stepping:            4
+CPU MHz:             1994.465
+CPU max MHz:         3000.0000
+CPU min MHz:         800.0000
+BogoMIPS:            4200.00
+Virtualization:      VT-x
+L1d cache:           32K
+L1i cache:           32K
+L2 cache:            1024K
+L3 cache:            11264K
+NUMA node0 CPU(s):   0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30
+NUMA node1 CPU(s):   1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31
+
+============
+ python3 cpu_layout_python3.py
+============================================================
+Core and Socket Information (as reported by '/proc/cpuinfo')
+============================================================
+
+cores =  [0, 7, 1, 6, 2, 5, 3, 4]
+sockets =  [0, 1]
+
+
+Socket 0       Socket 1
+
+--------       --------
+Core 0
+[0, 16]        [1, 17]
+
+Core 7
+[2, 18]        [3, 19]
+
+Core 1
+[4, 20]        [5, 21]
+
+Core 6
+[6, 22]        [7, 23]
+
+Core 2
+[8, 24]        [9, 25]
+
+Core 5
+[10, 26]       [11, 27]
+
+Core 3
+[12, 28]       [13, 29]
+
+Core 4
+[14, 30]       [15, 31]
+
+========================
+
+# cpu隔离，利用tuned技术将部分cpu核心隔离，不让系统本身使用这些核心，其他的留给操作系统使用
+一般将所有物理CPU的第一个核心给操作系统，如:
+第一个物理cpu，第一个物理核心是0，对应的超线程核心是16,第二个物理cpu，第一个物理核心是1，对应的超线程核心是17,留给操作系统的就是 0,16,1,17
+
+其他的全部进行cpu隔离
+vi /etc/tuned/cpu-partitioning-variables.conf
+isolated_cores=2-15,18-31
+对应 00-nodes中 isolcpus="2-15,18-31"
+
+对于隔离后cpu的使用，可以全分配给虚拟机，也可以一大部分给虚拟机，一小部分给emulator(仿真，我的理解就是qemu-kvm本身)
+cpu_shared_set #emulator用的 配合flavor中 --property hw:emulator_threads_policy=share    对应00-nodes中 default_cpuset_cpus
+vcpu_pin_set #虚拟机用的，配合flavor中 --property hw:cpu_policy=dedicated --property hw:cpu_thread_policy=isolate 对应 00-nodes中 isolcpus="2-15,18-31"
+
+
+# 大页内存
+
+注，启用大页内存后，free -g 能看到已用内存超高，是因为被大页内存占了
+
+cat /proc/meminfo |grep -i huge
+
+操作系统启用大页内存
+http://docs.sh.99cloud.net/ict-iaas/ict-doc/operator/performance/network.html?highlight=huge
+http://docs.sh.99cloud.net/ict-iaas/ict-doc/operator/performance/%E5%9F%BA%E7%A1%80%E6%95%B0%E6%8D%AE/network.html?highlight=huge
+kernel_args="default_hugepagesz=1G hugepagesz=1G hugepages=192 iommu=pt intel_iommu=on"
+
+openstack使用大页内存
+http://docs.sh.99cloud.net/ict-iaas/ict-doc/operator/advanced.html?highlight=huge#hugepage
+配合flavor中 --property hw:mem_page_size=1GB
+
+
+
+======================
+https://github.com/scylladb/dpdk/blob/master/tools/cpu_layout.py #只支持python2
+
+cpu_layout_python3.py
+#! /usr/bin/python
+import sys
+
+sockets = []
+cores = []
+core_map = {}
+
+fd=open("/proc/cpuinfo")
+lines = fd.readlines()
+fd.close()
+
+core_details = []
+core_lines = {}
+for line in lines:
+	if len(line.strip()) != 0:
+		name, value = line.split(":", 1)
+		core_lines[name.strip()] = value.strip()
+	else:
+		core_details.append(core_lines)
+		core_lines = {}
+
+for core in core_details:
+	for field in ["processor", "core id", "physical id"]:
+		if field not in core:
+			print("Error getting '%s' value from /proc/cpuinfo" % field)
+			sys.exit(1)
+		core[field] = int(core[field])
+
+	if core["core id"] not in cores:
+		cores.append(core["core id"])
+	if core["physical id"] not in sockets:
+		sockets.append(core["physical id"])
+	key = (core["physical id"], core["core id"])
+	if key not in core_map:
+		core_map[key] = []
+	core_map[key].append(core["processor"])
+
+print("============================================================")
+print("Core and Socket Information (as reported by '/proc/cpuinfo')")
+print("============================================================\n")
+print("cores = ",cores)
+print("sockets = ", sockets)
+print("")
+
+max_processor_len = len(str(len(cores) * len(sockets) * 2 - 1))
+max_core_map_len = max_processor_len * 2 + len('[, ]') + len('Socket ')
+max_core_id_len = len(str(max(cores)))
+
+print(" ".ljust(max_core_id_len + len('Core ')),)
+for s in sockets:
+        print("Socket %s" % str(s).ljust(max_core_map_len - len('Socket ')),end="")
+print("")
+print(" ".ljust(max_core_id_len + len('Core ')),)
+for s in sockets:
+        print("--------".ljust(max_core_map_len),end="")
+print("")
+
+for c in cores:
+        print("Core %s" % str(c).ljust(max_core_id_len),)
+        for s in sockets:
+                print(str(core_map[(s,c)]).ljust(max_core_map_len),end="")
+        print("\n")

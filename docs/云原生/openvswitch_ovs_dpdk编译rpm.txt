@@ -1,0 +1,79 @@
+https://ikuriko.github.io/posts/rhel8_pkt_for_ovs/
+
+https://www.lmlphp.com/user/10662/article/item/536333/
+
+
+rocky9上验证
+
+dnf groupinstall -y 'Development Tools'
+
+dnf repolist
+dnf config-manager --set-disabled devel-debuginfo
+dnf config-manager --set-enabled devel
+dnf config-manager --set-enabled devel-source
+
+dnf install -y epel-release
+
+dnf install -y openssl-devel libibverbs-devel desktop-file-utils graphviz-python3 python3-pip numactl-devel numactl selinux-policy-devel libbpf-devel unbound unbound-devel systemtap-sdt-devel python3-devel libxdp-devel libcap-ng-devel python3-sphinx libpcap-devel libunwind-devel groff
+
+pip install meson ninja pyelftools
+
+git clone https://github.com/openvswitch/ovs.git
+wget https://fast.dpdk.org/rel/dpdk-24.11.3.tar.xz
+
+
+tar vxf dpdk-24.11.3.tar.xz
+cd dpdk-stable-24.11.3/
+
+
+export DPDK_DIR=/root/dpdk-stable-24.11.3
+export DPDK_BUILD=/root/dpdk-stable-24.11.3/build
+
+meson build
+ninja -C build
+ninja -C build install
+ldconfig
+pkg-config --modversion libdpdk
+
+
+
+
+export PKG_CONFIG_PATH=/usr/local/lib64/pkgconfig
+
+cd /root/ovs
+git checkout v3.6.0
+
+./boot.sh
+#目的是生成Makefile
+./configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-dpdk=static
+
+
+
+vi rhel/openvswitch-fedora.spec
+
+# 在 Version: 3.6.0 添加下面 禁止生成debug rpm包
+%global debug_package %{nil}
+
+# 修改libdir文件安装
+%{_libdir}/lib*.so.*
+%{_libdir}/lib*.so
+这两行改成:
+%{_libdir}/*
+
+# 注释掉
+#BuildRequires: dpdk-devel >= 24.11
+
+%build
+%configure --prefix=/usr --localstatedir=/var --sysconfdir=/etc --with-dpdk=static
+原有的configure 该删的删
+
+
+
+make rpm-fedora RPMBUILD_OPT="--with dpdk --without check"
+
+rpm/rpmbuild/RPMS/ 下就是
+
+
+./usertools/dpdk-hugepages.py -p 2M --setup 2G
+./usertools/dpdk-hugepages.py -s
+
